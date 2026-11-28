@@ -359,6 +359,14 @@ GuardianBrain::Reply GuardianBrain::createSound (const juce::String& raw)
         }
         if (baseName.isNotEmpty()) break;
     }
+    // 1.2: the bank is small and hand-named, so if no name matches, start from that family's first preset
+    for (auto& alt : juce::StringArray::fromTokens (base->preset, ";", ""))
+    {
+        const auto cat = alt.upToFirstOccurrenceOf ("|", false, false);
+        for (int i = 0; i < all.size() && baseName.isEmpty(); ++i)
+            if (all[i].isFactory && all[i].category == cat) baseName = all[i].name;
+        if (baseName.isNotEmpty()) break;
+    }
     if (baseName.isEmpty())
         return { "I couldn't find a factory preset for that one. Try the BROWSER tab and search for "" + juce::String (base->noun) + ""." };
     beginEdit ("create " + juce::String (base->noun));
