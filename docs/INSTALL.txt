@@ -40,6 +40,10 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 1.2.0
+- DIVINITY now opens big: it fills about 90 % of your screen height. Pick another size in the menu (Size) and it remembers that instead.
+- New factory bank: 102 hand-designed presets, six thick and warm sounds per category (REESE, BASS, LEAD, SYNTH, PAD, TEXTURE, SEQUENCE, PERCUSSION, FX, WAVE, TRAP, TECHNO, DUBSTEP, GARAGE, DARK GARAGE, DNB, CINEMATIC).
+
 NEW IN 1.1.0
 - New teal skin with the exact DIVINITY / TRIPLE SEVEN AUDIO artwork and the barbed-frown Guardian Angel. Night mode = the same skin inverted.
 - Opens bigger (125 %). Pick another size in the menu and DIVINITY remembers it.

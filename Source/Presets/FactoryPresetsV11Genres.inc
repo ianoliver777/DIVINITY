@@ -5,8 +5,18 @@
 
 static void addGenreBanks (std::vector<Spec>& out)
 {
+    // 1.2: six per genre (the strongest, most distinct ones) - the rest are retired
+    static const juce::StringArray retired { "Slow Memory Haze", "Crystal Rain Pluck", "Ethereal Strings", "Moonlit Keys",
+        "Marimba Plucks", "Smoky Saw Pad", "Angel Choir Hook", "Church Organ Chords",
+        "Industrial Fog Pad", "Concrete Air Drone", "Detroit Organ Stab", "Metallic Tick Loop",
+        "Emotional Halo Pad", "Chord Pluck Stack", "Build Noise Lift", "Mouth Bass Triplet",
+        "Shuffled Snap Loop", "Silk PWM Pad", "Shuffle Glass Arp", "Brass Hit Chords",
+        "Skippy Rim Loop", "Rainy Street Hiss", "Minor Third Haze", "Smoke Signal Lead",
+        "Atmos Strings", "Tight Shaker Loop", "Snare Crash Fill", "Liquid Keys",
+        "Haunted Music Box", "Wonder Arp", "Tension Riser", "Final Impact" };
     auto add = [&out] (const char* cat, const char* name, const char* tags, const char* desc, Patch p)
     {
+        if (retired.contains (name)) return;
         Spec s; s.name = name; s.category = cat; s.tags = tags; s.description = desc; s.patch = std::move (p);
         out.push_back (std::move (s));
     };
@@ -99,7 +109,7 @@ static void addGenreBanks (std::vector<Spec>& out)
             .mod ("ENV 2", "Filter 1 Cutoff", 0.65).mono (45).dist ("Diode", 0.4, 0.5).delay ("1/8 D", 0.35, 0.15).reverb (0.4, 0.6, 0.1);
           add (C, "Acid Squelch Line", "Bass Techno Acid Mono", "a square-wave acid line: high resonance, filter envelope, diode grit and slides", p); }
         { auto p = P(); p.wt (0, "Odd Harmonics", 0.5, 0.8).uni (0, 3, 0.12, 0.8).filt (0, "Band Pass", 1300, 0.4).env (0, 0.002, 0.18, 0.0, 0.2)
-            .delay ("1/8 D", 0.55, 0.32).reverb (0.75, 0.4, 0.3, 20.0);
+            .comp (-26.0, 3.0, 12.0).delay ("1/8 D", 0.55, 0.32).reverb (0.75, 0.4, 0.3, 20.0);
           add (C, "Warehouse Stab", "Stab Techno Chord", "a band-passed hollow chord stab into a long dotted delay", p); }
         { auto p = P(); p.an (0, "Saw", 0.75).uni (0, 7, 0.3, 1.0).filt (0, "MG Low 24", 900, 0.3).env (0, 2.0, 2.0, 0.9, 3.0)
             .lfoSync (0, "Sine", "4 bars", 1.0).mod ("LFO 1", "Filter 1 Cutoff", 0.35).sat (0.3, 0.6); padSpace (p);
