@@ -117,6 +117,10 @@ Granular engine → Sample engine → Spectral engine (STFT, latency reported) �
 ### Guardian Angel (v0.3.0)
 - Fully offline. Answers questions from a knowledge base + every parameter's help text; builds sounds from plain-English descriptions (type + vibe words → factory base + SOUL/macro/mod adjustments); suggests one idea at a time with one-click DO IT; musically-safe randomiser (all outputs tested audible, finite and under the ceiling); explain mode (click any control); "make it brighter / wider / grittier..." tweaks. Every change is undoable.
 
+### v1.2.0 (screen-filling startup size, curated bank)
+- Startup size: unless `uiScaleChosen` is set (only the Size menu sets it), the editor sizes itself to 90 % of the primary display's user-area height (96 % width cap), clamped 0.5-2.4x; resize limits raised to 2.4x. Nothing is saved on close any more (a host-shrunk window can no longer stick).
+- Factory bank: `FactoryPresetsV12Core.inc` (6 per sound category) + six kept per genre in `FactoryPresetsV11Genres.inc`; the recipe bank is no longer shipped. 102 presets, releveled.
+
 ### v1.1.0 (teal skin, inverted night mode, MIDI map mode, warm bank, genre banks)
 - Skin: day palette sampled from the 1.1 reference; night = every neutral token inverted (R/B swapped to keep the cool tint), gradients kept lit from above, teal accents unchanged. Header art is bitmap: `divinity_plaque(_night).png` (cut from the reference), `t7a_logo_h.png` (alpha mask, tinted), `barbed_frown(_night).png` on the angel.
 - `Source/UserSettings.h`: one per-user PropertiesFile for skin, `uiScale` (default 1.25, clamped to the screen) and the global MIDI CC map (a project without its own map uses it).

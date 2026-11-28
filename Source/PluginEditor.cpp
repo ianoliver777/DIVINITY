@@ -418,14 +418,21 @@ DivinityEditor::DivinityEditor (DivinityProcessor& p)
     updateAngelToggleText();
     applySizeLimits();
     {
-        // open at the saved size (125 % by default) but never bigger than the screen
-        float sc = proc.uiScale;
-        if (auto* d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
+        // 1.2: open BIG. Unless the user picked a size from the menu, fill ~90 % of the screen height
+        // (and at most 96 % of its width). This is measured on the real display, so it is large on
+        // laptops, 1440p, 4K and Retina alike; a picked size is honoured but still kept on-screen.
+        float sc = settings::uiScaleChosen() ? settings::uiScale() : 1.25f;
+        const auto* d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay();
+        if (d != nullptr && ! d->userArea.isEmpty())
         {
             const auto area = d->userArea;
-            const float fit = juce::jmin ((float) area.getWidth() / (float) getBaseWidth(), (float) area.getHeight() / (float) kBaseHeight) * 0.97f;
-            sc = juce::jmax (juce::jmin (sc, fit), juce::jmin (1.0f, sc));
+            const float fitH = (float) area.getHeight() * 0.90f / (float) kBaseHeight;
+            const float fitW = (float) area.getWidth() * 0.96f / (float) getBaseWidth();
+            const float fit = juce::jmin (fitH, fitW);
+            sc = settings::uiScaleChosen() ? juce::jmin (sc, fit) : fit;
         }
+        sc = juce::jlimit (0.5f, 2.4f, sc);
+        proc.uiScale = sc;
         setSize (juce::roundToInt (getBaseWidth() * sc), juce::roundToInt (kBaseHeight * sc));
     }
     setWantsKeyboardFocus (true);
@@ -435,7 +442,6 @@ DivinityEditor::DivinityEditor (DivinityProcessor& p)
 
 DivinityEditor::~DivinityEditor()
 {
-    settings::setUiScale (proc.uiScale);
     proc.midiLearnMode = false;
     proc.cancelMidiLearn();
     proc.presets.removeChangeListener (this);
@@ -472,7 +478,7 @@ void DivinityEditor::applySizeLimits()
 {
     const int W = getBaseWidth();
     getConstrainer()->setFixedAspectRatio ((double) W / kBaseHeight);
-    setResizeLimits ((int) (W * 0.45f), (int) (kBaseHeight * 0.45f), (int) (W * 1.6f), (int) (kBaseHeight * 1.6f));
+    setResizeLimits ((int) (W * 0.45f), (int) (kBaseHeight * 0.45f), (int) (W * 2.4f), (int) (kBaseHeight * 2.4f));
 }
 
 void DivinityEditor::setAngelOpen (bool open)
@@ -816,7 +822,7 @@ void DivinityEditor::importPreset()
     });
 }
 
-void DivinityEditor::setUiScale (float s) { setSize (juce::roundToInt (getBaseWidth() * s), juce::roundToInt (kBaseHeight * s)); settings::setUiScale (s); }
+void DivinityEditor::setUiScale (float s) { setSize (juce::roundToInt (getBaseWidth() * s), juce::roundToInt (kBaseHeight * s)); settings::chooseUiScale (s); }
 
 static void recolourLabels (juce::Component& c)
 {
@@ -852,8 +858,8 @@ void DivinityEditor::setNightMode (bool night)
 void DivinityEditor::showMainMenu()
 {
     juce::PopupMenu m, size;
-    const float scales[] = { 0.65f, 0.75f, 0.85f, 1.0f, 1.15f, 1.25f, 1.4f };
-    for (int i = 0; i < 7; ++i)
+    const float scales[] = { 0.75f, 0.85f, 1.0f, 1.15f, 1.25f, 1.4f, 1.6f, 1.8f };
+    for (int i = 0; i < 8; ++i)
         size.addItem (10 + i, juce::String (juce::roundToInt (scales[i] * 100)) + "%", true, std::abs (proc.uiScale - scales[i]) < 0.02f);
     m.addItem (1, "Init patch");
     m.addItem (2, "Save preset...");
@@ -890,7 +896,7 @@ void DivinityEditor::showMainMenu()
         auto& pm = proc.presets;
         if (r == 8) { setNightMode (! ui::colours::isNightMode()); return; }
         if (r == 40) { proc.clearAllMidiMappings(); return; }
-        if (r >= 10 && r < 17) { setUiScale (scales[r - 10]); return; }
+        if (r >= 10 && r < 18) { setUiScale (scales[r - 10]); return; }
         auto setParam = [this] (const juce::String& id, float plain)
         {
             if (auto* p = proc.apvts.getParameter (id))

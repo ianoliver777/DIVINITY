@@ -70,7 +70,8 @@ static void applyWarmth (FactoryPreset& p)
         return v;
     };
     auto num = [&] (const juce::String& id, double def) { auto v = value (id); return v.isVoid() || v.isString() ? def : (double) v; };
-    const bool low = c == "BASS" || c == "REESE";
+    const auto tags = juce::StringArray::fromTokens (p.tags, " ,", "");
+    const bool low = c == "BASS" || c == "REESE" || tags.contains ("Bass") || tags.contains ("808") || tags.contains ("Sub");
     p.set (ids::analog, juce::jmax (num (ids::analog, 0.0), 0.3));
     if (num (ids::satOn, 0) < 0.5) p.set (ids::satOn, 1).set (ids::satDrive, low ? 0.25 : 0.18).set (ids::satMix, 0.5);
     if (num (fxids::eqOn, 0) < 0.5)

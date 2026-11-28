@@ -408,13 +408,13 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "REESE", 40 }, { "BASS", 30 }, { "LEAD", 35 }, { "SYNTH", 35 }, { "PAD", 35 },
-                                                 { "TEXTURE", 25 }, { "SEQUENCE", 30 }, { "PERCUSSION", 16 }, { "FX", 25 },
-                                                 { "WAVE", 10 }, { "TRAP", 10 }, { "TECHNO", 10 }, { "DUBSTEP", 10 },
-                                                 { "GARAGE", 10 }, { "DARK GARAGE", 10 }, { "DNB", 10 }, { "CINEMATIC", 10 } };
+    const std::pair<const char*, int> want[] = { { "REESE", 6 }, { "BASS", 6 }, { "LEAD", 6 }, { "SYNTH", 6 }, { "PAD", 6 },
+                                                 { "TEXTURE", 6 }, { "SEQUENCE", 6 }, { "PERCUSSION", 6 }, { "FX", 6 },
+                                                 { "WAVE", 6 }, { "TRAP", 6 }, { "TECHNO", 6 }, { "DUBSTEP", 6 },
+                                                 { "GARAGE", 6 }, { "DARK GARAGE", 6 }, { "DNB", 6 }, { "CINEMATIC", 6 } };
     bool counts = perCat.size() == 17;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 351 && counts, "351 factory presets: nine sound categories + eight genre banks (" << (int) list.size() << ")");
+    CHECK (list.size() == 102 && counts, "102 factory presets: six per category, nine sound categories + eight genre banks (" << (int) list.size() << ")");
 
     // LFOs are off unless the sound routes them; percussion loops run the step sequencer in TRIGGER mode
     int lfoWrong = 0, percWrong = 0;
