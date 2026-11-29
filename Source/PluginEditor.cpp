@@ -418,18 +418,22 @@ DivinityEditor::DivinityEditor (DivinityProcessor& p)
     updateAngelToggleText();
     applySizeLimits();
     {
-        // 1.2: open BIG. Unless the user picked a size from the menu, fill ~90 % of the screen height
-        // (and at most 96 % of its width). This is measured on the real display, so it is large on
+        // Unless the user picked a size from the menu, size to the screen (see below). This is measured on the real display, so it is large on
         // laptops, 1440p, 4K and Retina alike; a picked size is honoured but still kept on-screen.
         float sc = settings::uiScaleChosen() ? settings::uiScale() : 1.25f;
         const auto* d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay();
         if (d != nullptr && ! d->userArea.isEmpty())
         {
             const auto area = d->userArea;
-            const float fitH = (float) area.getHeight() * 0.90f / (float) kBaseHeight;
-            const float fitW = (float) area.getWidth() * 0.96f / (float) getBaseWidth();
-            const float fit = juce::jmin (fitH, fitW);
-            sc = settings::uiScaleChosen() ? juce::jmin (sc, fit) : fit;
+            // 1.2.1: default to ~72 % of the screen height (90 % was too big once a DAW's own window
+            // chrome is added); on small laptop screens allow up to 88 % so it isn't cramped
+            auto fitFor = [&] (float hFrac, float wFrac)
+            {
+                return juce::jmin ((float) area.getHeight() * hFrac / (float) kBaseHeight,
+                                   (float) area.getWidth() * wFrac / (float) getBaseWidth());
+            };
+            const float fit = juce::jmax (fitFor (0.72f, 0.80f), juce::jmin (1.0f, fitFor (0.88f, 0.92f)));
+            sc = settings::uiScaleChosen() ? juce::jmin (sc, fitFor (0.92f, 0.96f)) : fit;
         }
         sc = juce::jlimit (0.5f, 2.4f, sc);
         proc.uiScale = sc;

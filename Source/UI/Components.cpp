@@ -187,6 +187,9 @@ Knob::Knob (APVTS& s, const juce::String& id, const juce::String& cap, ModDest d
     slider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     slider.setRotaryParameters (juce::MathConstants<float>::pi * 1.25f, juce::MathConstants<float>::pi * 2.75f, true);
     slider.setMouseDragSensitivity (220);
+    // 1.2.1: stepped controls (octave, semitone, choices) ignore the scroll wheel, so scrolling past
+    // them can never silently re-pitch the patch
+    if (dynamic_cast<juce::AudioParameterFloat*> (&param) == nullptr) slider.setScrollWheelEnabled (false);
     slider.setVelocityModeParameters (0.12, 1, 0.0, true, juce::ModifierKeys::shiftModifier);   // shift = fine
     slider.getProperties().set ("bipolar", bipolar);
     slider.setTooltip (helpTextFor (id) + "\n\nShift-drag: fine  |  Double-click: reset  |  Right-click: type a value");
