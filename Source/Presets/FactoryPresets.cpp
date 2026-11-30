@@ -62,7 +62,7 @@ void applySoundEngine2Finish (FactoryPreset& p)
 static void applyWarmth (FactoryPreset& p)
 {
     const auto& c = p.category;
-    if (c == "PERCUSSION" || c == "FX" || c == "HATS" || c == "PERCS" || c == "DRUMS" || p.tags.contains ("Signature")) return;   // signature sounds stay exactly as designed
+    if (c == "PERCUSSION" || c == "FX" || c == "HATS" || c == "PERCS" || c == "DRUMS" || p.tags.contains ("Signature") || p.tags.contains ("Barnacle")) return;   // signature sounds stay exactly as designed
     auto value = [&p] (const juce::String& id) -> juce::var
     {
         juce::var v;
@@ -101,6 +101,7 @@ static void finishFactoryPreset (FactoryPreset& p)
         }
     applyWarmth (p);
     applySoundEngine2Finish (p);
+    p.set (ids::velSens, 0.0);   // 2.0: every factory sound plays at full level regardless of how hard the key is hit
 }
 
 std::vector<FactoryPreset> createFactoryPresets()

@@ -255,7 +255,7 @@ static void addVersion07Parameters (juce::AudioProcessorValueTreeState::Paramete
         for (int l = 0; l < kNumLfos; ++l)
             group->addChild (std::make_unique<APB> (pid (ids::lfo (l, "on")), "LFO " + juce::String (l + 1) + " On", false));
 
-        group->addChild (std::make_unique<APF> (pid (ids::velSens), "Velocity Sensitivity", juce::NormalisableRange<float> (0.0f, 1.0f), 1.0f, pct()));
+        group->addChild (std::make_unique<APF> (pid (ids::velSens), "Velocity Sensitivity", juce::NormalisableRange<float> (0.0f, 1.0f), 0.0f, pct()));
         group->addChild (std::make_unique<APF> (pid (ids::masterPan), "Master Pan", juce::NormalisableRange<float> (-1.0f, 1.0f), 0.0f, bipolarPct()));
         group->addChild (std::make_unique<APF> (pid (ids::rndRate), "Random Rate", skewed (0.05f, 30.0f, 2.0f), 2.0f, hz()));
         group->addChild (std::make_unique<APF> (pid (ids::rndSmooth), "Random Smooth", juce::NormalisableRange<float> (0.0f, 1.0f), 0.5f, pct()));
@@ -705,7 +705,7 @@ juce::String helpTextFor (const juce::String& id)
     if (id == ids::macro (6)) return "PUNCH: snappier attacks and a short transient kick at the start of every note.";
     if (id == ids::macro (7)) return "AIR: lifts the very top end for sparkle and presence.";
     if (id.startsWith ("env4")) return helpTextFor (id.replace ("env4", "env1")).replace ("after you press a key", "after you press a key (ENV 4 is a free modulation envelope: route it in the matrix)");
-    if (id == ids::velSens)   return "Velocity: how much playing harder makes the sound louder (and brighter on the 2.0 engine). 0% = every note the same.";
+    if (id == ids::velSens)   return "Velocity: how much playing harder makes the sound louder (and brighter). 0% (the default) = every note plays at full level, however hard you hit the key.";
     if (id == ids::masterPan) return "Pan: places the whole instrument left or right.";
     if (id == ids::rndRate)   return "Random Rate: how often the RANDOM modulation source picks a new value.";
     if (id == ids::rndSmooth) return "Random Smooth: 0% jumps (sample and hold), 100% glides smoothly between random values.";

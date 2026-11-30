@@ -166,6 +166,8 @@ namespace
     #include "FactoryPresetsV11Genres.inc"
     #include "FactoryPresetsV12Core.inc"
     #include "FactoryPresetsV13Bank.inc"
+    #include "FactoryPresetsV20Matched.inc"
+    #include "FactoryPresetsV20Extras.inc"
 
     //==========================================================================
     FactoryPreset toFactoryPreset (Spec& s, double trim)
@@ -211,7 +213,10 @@ void addLibraryV7 (std::vector<FactoryPreset>& list)
     juce::StringArray used;
     // 1.2: a small, hand-designed bank - six thick, warm presets per category (the recipe bank is retired)
     juce::ignoreUnused (used);
-    buildBankV13 (specs);    // 1.3: BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX - garage & wave focus, style tags
+    // 2.0: the bank is rebuilt from Ian's own reference sounds (matched) + sounds of the same vibe,
+    // plus extended DRUMS and FX. Every earlier factory preset is retired.
+    addMatchedBank (specs);
+    addDrumsAndFx (specs);
     for (auto& s : specs) list.push_back (toFactoryPreset (s, levelTrim (s.name)));
 }
 

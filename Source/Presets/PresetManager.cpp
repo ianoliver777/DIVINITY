@@ -61,7 +61,7 @@ void PresetManager::rescan()
                 // 1.3: presets saved under the old categories land in the new ones
                 {
                     static const std::pair<const char*, const char*> legacy[] = {
-                        { "REESE", "BASS" }, { "PAD", "SYNTH" }, { "TEXTURE", "FX" }, { "SEQUENCE", "ARP/SEQUENCE" },
+                        { "REESE", "BASS" }, { "PAD", "SYNTH" }, { "TEXTURE", "FX" }, { "SEQUENCE", "SYNTH" }, { "ARP/SEQUENCE", "SYNTH" },
                         { "PERCUSSION", "DRUMS" }, { "HATS", "DRUMS" }, { "PERCS", "DRUMS" }, { "WAVE", "SYNTH" }, { "TRAP", "BASS" }, { "TECHNO", "SYNTH" },
                         { "DUBSTEP", "BASS" }, { "GARAGE", "SYNTH" }, { "DARK GARAGE", "SYNTH" }, { "DNB", "BASS" }, { "CINEMATIC", "SYNTH" } };
                     for (auto& [from, to] : legacy)
