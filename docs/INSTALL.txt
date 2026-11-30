@@ -40,6 +40,9 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.1.1
+- Subtle stereo + movement on every factory sound: soft chorus, a little more width (sub under 80 Hz stays mono), slow detune drift and filter breathing.
+
 NEW IN 2.1.0
 - New Divine 3.0 engine (default): much wider unison detune (Serum range) for fat reeses / supersaws, and a filter drive that keeps punch instead of squashing.
 - Every factory preset re-matched to barnacle boi's bounces on the new engine.
