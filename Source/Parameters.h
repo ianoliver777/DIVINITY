@@ -34,7 +34,7 @@ namespace divinity
     enum class LfoShape { Sine = 0, Square, Triangle, Random, SawUp, SawDown };   // saws appended in 0.7.0
     enum class StepMode { Modulate = 0, Trigger };
     enum class VoiceMode { Poly = 0, Legato, Mono };
-    enum class EngineMode { Classic = 0, Divine2 };
+    enum class EngineMode { Classic = 0, Divine2, Divine3 };
     // 0.8.0
     enum class OscWarp { Off = 0, Sync, FM, AM, BendPlus, BendMinus, Pwm, PhaseDist, Mirror };
     enum class Quality { Eco = 0, Standard, HQ };

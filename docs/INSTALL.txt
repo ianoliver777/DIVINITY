@@ -40,6 +40,11 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.1.0
+- New Divine 3.0 engine (default): much wider unison detune (Serum range) for fat reeses / supersaws, and a filter drive that keeps punch instead of squashing.
+- Every factory preset re-matched to barnacle boi's bounces on the new engine.
+- Projects and presets saved on 2.0 / Classic keep sounding exactly as they did (Engine selector in settings).
+
 NEW IN 2.0.0
 - All earlier factory presets are replaced. The new bank starts from barnacle boi's own sounds, matched to his Serum bounces: BARNACLE BOI REESE STAB, BASIC REESE, GARAGE REESE, POWERFUL REESE, WIDE REESE, SAW LEAD (+ BARNACLE BOI DIRTY REESE).
 - More of that vibe: Deep / Bright / Motion versions of every reese, saw-lead variations, lush saw chords / pads.

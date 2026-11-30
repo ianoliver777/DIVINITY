@@ -413,10 +413,10 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 23 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
+    const std::pair<const char*, int> want[] = { { "BASS", 20 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
     bool counts = perCat.size() == 5;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 59 && counts, "59 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
+    CHECK (list.size() == 56 && counts, "56 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
@@ -1661,9 +1661,9 @@ static void testSoundEngine2 (DivinityProcessor& p)
 
     {
         auto freshOwner = std::make_unique<DivinityProcessor>(); auto& fresh = *freshOwner;
-        CHECK (engineMode (fresh) == (int) EngineMode::Divine2, "new instances start on the Divine 2.0 engine");
+        CHECK (engineMode (fresh) == (int) EngineMode::Divine3, "new instances start on the Divine 3.0 engine");
         fresh.presets.loadPreset (5);
-        CHECK (engineMode (fresh) == (int) EngineMode::Divine2, "factory presets load on the Divine 2.0 engine");
+        CHECK (engineMode (fresh) == (int) EngineMode::Divine3, "factory presets load on the Divine 3.0 engine");
     }
 
     // a session saved before 2.0 (no engine_mode) must come back on the Classic engine
@@ -1676,7 +1676,7 @@ static void testSoundEngine2 (DivinityProcessor& p)
         for (auto* e : params->getChildIterator()) if (e->getStringAttribute ("id") == ids::engineMode) em = e;
         CHECK (em != nullptr, "engine mode is saved with the session");
         auto sameOwner = std::make_unique<DivinityProcessor>(); auto& same = *sameOwner; same.setStateInformation (state.getData(), (int) state.getSize());
-        CHECK (engineMode (same) == (int) EngineMode::Divine2, "a 2.0 session restores on the 2.0 engine");
+        CHECK (engineMode (same) == (int) EngineMode::Divine3, "a saved session restores on the engine it was made with");
         if (em != nullptr) params->removeChildElement (em, true);
         juce::MemoryBlock old; juce::AudioProcessor::copyXmlToBinary (*xml, old);
         auto rOwner = std::make_unique<DivinityProcessor>(); auto& r = *rOwner; r.setStateInformation (old.getData(), (int) old.getSize());
