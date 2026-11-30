@@ -45,7 +45,7 @@ NEW IN 1.3.0
 - Categories are now BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX. Presets you saved under the old categories move to the matching new one automatically.
 - Style tags: click WAVE, GARAGE, WITCH HOUSE, TRAP, DUBSTEP, DNB, TECHNO or CINEMATIC in the browser (or type them in search).
 - Save preset: the category list starts on the current sound's category (pick BASS etc. there - "User" is only the last option).
-- New factory bank (73), mostly garage and wave: smooth reeses and lush synths, plus BARNACLE BOI DIRTY REESE.
+- New factory bank (71), mostly garage and wave: smooth reeses and lush synths, plus BARNACLE BOI DIRTY REESE.
 
 NEW IN 1.2.0
 - DIVINITY now opens big: it fills about 90 % of your screen height. Pick another size in the menu (Size) and it remembers that instead.

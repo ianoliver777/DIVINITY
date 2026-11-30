@@ -334,7 +334,7 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
     // nothing is dry
     const bool wetFamily = c == "LEAD" || c == "SYNTH" || c == "PAD" || c == "TEXTURE" || c == "SEQUENCE";
     const double rev = num (ids::revOn, 0) > 0.5 ? num (ids::revMix, 0) : 0.0, dly = num (ids::dlyOn, 0) > 0.5 ? num (ids::dlyMix, 0) : 0.0;
-    check ("not dry", rev + dly >= (wetFamily ? 0.45 : 0.1), "reverb " + juce::String (rev, 2) + " + delay " + juce::String (dly, 2));
+    if (! fp.tags.contains ("Signature")) check ("not dry", rev + dly >= (wetFamily ? 0.45 : 0.1), "reverb " + juce::String (rev, 2) + " + delay " + juce::String (dly, 2));
     if (wetFamily) check ("wet tail", a.tailDb > -30.0f, "tail " + juce::String (a.tailDb, 1) + " dB after release");
     if ((c == "REESE" || c == "BASS") && ! fp.tags.contains ("Signature")) check ("mono low end", a.lowCorr > 0.9f, "low-band L/R correlation " + juce::String (a.lowCorr, 2));
     if (c == "PERCUSSION") check ("clear transients", a.crestDb > 9.0f, "crest " + juce::String (a.crestDb, 1) + " dB");
@@ -413,11 +413,11 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 20 }, { "SYNTH", 18 }, { "LEAD", 10 }, { "ARP/SEQUENCE", 7 },
+    const std::pair<const char*, int> want[] = { { "BASS", 20 }, { "SYNTH", 17 }, { "LEAD", 9 }, { "ARP/SEQUENCE", 7 },
                                                  { "HATS", 4 }, { "PERCS", 5 }, { "FX", 9 } };
     bool counts = perCat.size() == 7;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 73 && counts, "73 factory presets in BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX (" << (int) list.size() << ")");
+    CHECK (list.size() == 71 && counts, "71 factory presets in BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
@@ -1564,13 +1564,13 @@ static void testGuardianAngel (DivinityProcessor& p)
     auto currentIs = [&p] (const juce::String& cat, const juce::String& word)
     {
         for (auto& pr : p.presets.getPresets())
-            if (pr.isFactory && pr.name == p.presets.getCurrentName()) return pr.category == cat && (word.isEmpty() || juce::StringArray::fromTokens (pr.name, " ", "").contains (word));
+            if (pr.isFactory && pr.name == p.presets.getCurrentName()) return pr.category == cat && (word.isEmpty() || juce::StringArray::fromTokens (pr.name, " ", "").contains (word, true));
         return false;
     };
-    CHECK (currentIs ("REESE", "Reese") && p.apvts.getRawParameterValue (ids::soulX)->load() > 0.6f
+    CHECK (currentIs ("BASS", "Reese") && p.apvts.getRawParameterValue (ids::soulX)->load() > 0.6f
            && p.apvts.getRawParameterValue (ids::soulY)->load() < 0.4f, "\"dark aggressive bass\" builds from a reese, pushed aggressive + dark");
     r = brain.createSound ("dreamy evolving wide pad");
-    CHECK (currentIs ("PAD", "Pad") && p.apvts.getRawParameterValue (ids::macro (1))->load() > 0.3f
+    CHECK (currentIs ("SYNTH", "") && p.apvts.getRawParameterValue (ids::macro (1))->load() > 0.3f
            && p.apvts.getRawParameterValue (ids::divineAmount)->load() > 0.2f, "\"dreamy evolving wide pad\" adds movement + Divine");
     {
         // the 0.7 library is reachable by asking

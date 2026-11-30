@@ -38,7 +38,6 @@ static void buildBankV13 (std::vector<Spec>& specs)
         { "Analog Dusk",            "SYNTH", "Wave Pad Analog Warm" },
         { "PWM Velvet",             "SYNTH", "Garage Pad Soft" },
         { "Warm Strings",           "SYNTH", "Cinematic Wave Strings" },
-        { "Choir of Ash",           "SYNTH", "Wave Cinematic Choir" },
         { "Night Bus Choir",        "SYNTH", "Dark Garage Wave Choir" },
         { "Late Night Rhodes Chords", "SYNTH", "Garage UKG Keys Chords Lush" },
         { "Warm Keys",              "SYNTH", "Garage Keys EPiano" },
@@ -57,7 +56,6 @@ static void buildBankV13 (std::vector<Spec>& specs)
         { "Hyper Supersaw Lead",    "LEAD", "Dubstep Trance Lead Supersaw" },
         { "Sync Wire Lead",         "LEAD", "Trap Lead Sync" },
         { "Chip Square Lead",       "LEAD", "Grime Garage Lead Chip 8bit Square" },
-        { "Mono Analog Lead",       "LEAD", "Wave Lead Analog Mono" },
         // ARP/SEQUENCE
         { "Crystal Arp",            "ARP/SEQUENCE", "Wave Garage Arp Glass" },
         { "Halo Arp",               "ARP/SEQUENCE", "Wave DnB Arp Glass" },
@@ -104,7 +102,7 @@ static void buildBankV13 (std::vector<Spec>& specs)
             .an (1, "Sine", 0.85).set (ids::osc (1, "randphase"), 0)
             .filt (0, "MG Low 24", 4690.0, 0.22, 0.43).env (0, 0.005, 0.5, 1.0, 0.3).choice (ids::voiceMode, "Mono").drift (0.21)
             .set (fxids::stereoOn, 1).set (fxids::stereoWidth, 1.47).set (fxids::stereoMonoBass, 0);
-        specs.insert (specs.begin(), {});
+        specs.insert (specs.begin(), Spec {});
         auto& s = specs.front(); s.name = "BARNACLE BOI DIRTY REESE"; s.category = "BASS";
         s.tags = "Signature Barnacle Boi Wave Garage Reese Dirty Wide";
         s.description = "barnacle boi's own reese: a wide 9-voice saw stack over a clean sine, driven through the ladder filter";

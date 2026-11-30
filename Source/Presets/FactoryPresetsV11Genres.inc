@@ -176,7 +176,7 @@ static void addGenreBanks (std::vector<Spec>& out)
     {
         const char* C = "GARAGE";
         { auto p = P(); p.wt (0, "Organ Gospel", 0.4, 0.8).filt (0, "Low Pass 12", 3000, 0.2).env (0, 0.002, 0.3, 0.2, 0.25)
-            .chorus (0.35, 0.4, 0.25).delay ("1/8 D", 0.35, 0.18).reverb (0.6, 0.5, 0.2);
+            .chorus (0.35, 0.4, 0.25).delay ("1/8 D", 0.35, 0.2).reverb (0.85, 0.5, 0.3);
           add (C, "Two-Step Organ Stab", "Stab Garage Organ", "a short gospel-organ chord stab with swing-friendly delays", p); }
         { auto p = P(); p.an (0, "Sine", 0.85).tight (0, 0.25).an (1, "Triangle", 0.35).tune (1, 1).sub ("Sine -1", 0.2).filt (0, "Low Pass 12", 800, 0.15)
             .env (0, 0.002, 0.45, 0.6, 0.2).mono (60).sat (0.3).reverb (0.3, 0.7, 0.1);
@@ -184,11 +184,11 @@ static void addGenreBanks (std::vector<Spec>& out)
         { auto p = P(); p.wt (0, "Reese Core", 0.45, 0.8).uni (0, 3, 0.18, 0.4).sub ("Sine -1", 0.4).filt (0, "MG Low 24", 1200, 0.3, 0.3)
             .env (0, 0.003, 0.4, 0.75, 0.2).mono (50).lfoSync (0, "Sine", "1/8 D", 1.0).mod ("LFO 1", "Filter 1 Cutoff", 0.35).dist ("Tube", 0.3, 0.4); bassSpace (p);
           add (C, "Bumping Warp Bass", "Bass Garage Bouncy", "a detuned bass with a dotted-eighth filter bounce: speed garage swing", p); }
-        { auto p = P(); p.wt (0, "Vowel Sweep", 0.5, 0.8).filt (0, "Formant", 1500, 0.4).env (0, 0.002, 0.2, 0.0, 0.2)
-            .delay ("1/8", 0.3, 0.2).reverb (0.55, 0.5, 0.2);
+        { auto p = P(); p.wt (0, "Vowel Sweep", 0.5, 0.8).filt (0, "Formant", 1500, 0.4).env (0, 0.002, 0.3, 0.12, 0.6)
+            .delay ("1/8 D", 0.5, 0.3).reverb (0.95, 0.4, 0.5, 20.0);
           add (C, "Vocal Chop Pluck", "Pluck Garage Vocal", "a short formant 'chop' pluck, like a cut-up vocal", p); }
         { auto p = P(); p.wt (0, "Seventh Heaven", 0.4, 0.8).uni (0, 3, 0.12, 0.8).filt (0, "Low Pass 12", 3500, 0.15).env (0, 0.01, 0.8, 0.6, 1.0)
-            .chorus (0.3, 0.45, 0.3).reverb (0.75, 0.5, 0.35, 25.0).sat (0.2);
+            .chorus (0.3, 0.45, 0.3).delay ("1/8 D", 0.3, 0.15).reverb (0.8, 0.5, 0.35, 25.0).sat (0.2);
           add (C, "Late Night Rhodes Chords", "Keys Garage Chords", "lush seventh-chord keys with chorus: the UKG chord sound", p); }
         { auto p = P(); p.smp ("Snap", 0.8, false).set (ids::osc (0, "on"), 0)
             .steps ("0090009000900099", "1", "s", {}, "1/16", 16, 0.18, true).reverb (0.5, 0.5, 0.15, 5.0).trans (0.4, 0.0);

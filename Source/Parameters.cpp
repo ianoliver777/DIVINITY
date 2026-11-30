@@ -672,6 +672,14 @@ juce::String helpTextFor (const juce::String& id)
         if (has ("_on"))     return "LFO power: an LFO only moves anything while it's switched on. Off by default, so patches stay still unless the sound calls for motion.";
         if (id.contains ("_pt"))     return "Custom LFO point: one of 16 points of the hand-drawn shape. Draw on the LFO display to write them.";
     }
+    if (id.startsWith ("eq_b"))
+    {
+        if (has ("_on"))   return "EQ band on / off. Double-click empty space on the EQ display to add a band, double-click a point to remove it.";
+        if (has ("_type")) return "EQ band shape: bell, low / high shelf, 12 or 24 dB low / high cut, or notch.";
+        if (has ("_freq")) return "EQ band frequency: drag the point left / right on the EQ display.";
+        if (has ("_gain")) return "EQ band gain: drag the point up / down on the EQ display.";
+        if (has ("_q"))    return "EQ band Q (width): scroll on the point. Higher = narrower.";
+    }
     if (id.startsWith ("mb_"))
     {
         if (id == "mb_low_x")  return "Low Split: the crossover between the LOW and MID bands.";
