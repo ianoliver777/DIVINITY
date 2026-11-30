@@ -165,6 +165,7 @@ namespace
     #include "FactoryPresetsV8Recipes.inc"
     #include "FactoryPresetsV11Genres.inc"
     #include "FactoryPresetsV12Core.inc"
+    #include "FactoryPresetsV13Bank.inc"
 
     //==========================================================================
     FactoryPreset toFactoryPreset (Spec& s, double trim)
@@ -210,8 +211,7 @@ void addLibraryV7 (std::vector<FactoryPreset>& list)
     juce::StringArray used;
     // 1.2: a small, hand-designed bank - six thick, warm presets per category (the recipe bank is retired)
     juce::ignoreUnused (used);
-    addCoreBank (specs);     // REESE, BASS, LEAD, SYNTH, PAD, TEXTURE, SEQUENCE, PERCUSSION, FX
-    addGenreBanks (specs);   // WAVE, TRAP, TECHNO, DUBSTEP, GARAGE, DARK GARAGE, DNB, CINEMATIC
+    buildBankV13 (specs);    // 1.3: BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX - garage & wave focus, style tags
     for (auto& s : specs) list.push_back (toFactoryPreset (s, levelTrim (s.name)));
 }
 

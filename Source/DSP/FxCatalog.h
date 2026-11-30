@@ -40,6 +40,16 @@ namespace fxids
     inline const juce::String crushOn = "crush_on", crushBits = "crush_bits", crushDown = "crush_down", crushMix = "crush_mix";
     inline const juce::String eqOn = "eq_on", eqLowFreq = "eq_low_freq", eqLowGain = "eq_low_gain", eqMidFreq = "eq_mid_freq",
                               eqMidGain = "eq_mid_gain", eqMidQ = "eq_mid_q", eqHighFreq = "eq_high_freq", eqHighGain = "eq_high_gain";
+    /** 1.3 parametric EQ band b (0..7) parameter. Bands 1-3 reuse the 1.0 low / mid / high parameters so
+        every older sound is unchanged; "on" and "type" (and Q for the shelves) are new for all bands. */
+    inline juce::String eqBand (int b, const char* what)
+    {
+        const juce::String w (what);
+        if (b == 0) { if (w == "freq") return eqLowFreq;  if (w == "gain") return eqLowGain; }
+        if (b == 1) { if (w == "freq") return eqMidFreq;  if (w == "gain") return eqMidGain; if (w == "q") return eqMidQ; }
+        if (b == 2) { if (w == "freq") return eqHighFreq; if (w == "gain") return eqHighGain; }
+        return "eq_b" + juce::String (b + 1) + "_" + w;
+    }
     inline const juce::String compOn = "comp_on", compThresh = "comp_thresh", compRatio = "comp_ratio", compAttack = "comp_attack",
                               compRelease = "comp_release", compMakeup = "comp_makeup", compMix = "comp_mix";
     inline const juce::String mbOn = "mb_on", mbDepth = "mb_depth", mbTime = "mb_time", mbOut = "mb_out";

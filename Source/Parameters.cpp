@@ -1,6 +1,7 @@
 #include "Parameters.h"
 #include "DSP/SoulEngine.h"
 #include "DSP/FxCatalog.h"
+#include "DSP/EqMath.h"
 #include "DSP/Arpeggiator.h"
 #include "DSP/Wavetables.h"
 
@@ -304,6 +305,31 @@ static void addVersion07Parameters (juce::AudioProcessorValueTreeState::Paramete
 //==============================================================================
 /** 0.8.0: oscillator WARP (sync / FM / AM / phase warps), MPE, quality. Appended after everything else. */
 /** 1.0: per-segment envelope curves, drawable LFOs, a detailed multiband. Appended, defaults = old sound. */
+static void addVersion13Parameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
+{
+    // 1.3 parametric EQ: on / type for all 8 bands, Q for the shelves, freq / gain / Q for bands 4-8
+    auto pid = [] (const juce::String& id) { return juce::ParameterID { id, kParamVersion }; };
+    using namespace fxids;
+    auto qAttr = Attr().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 2); });
+    auto group = std::make_unique<juce::AudioProcessorParameterGroup> ("peq", "Parametric EQ", " | ");
+    static const float defFreq[eq::kBands] = { 120, 1000, 6000, 60, 250, 800, 2500, 10000 };
+    for (int b = 0; b < eq::kBands; ++b)
+    {
+        const juce::String n = "EQ Band " + juce::String (b + 1);
+        group->addChild (std::make_unique<APB> (pid (eqBand (b, "on")), n + " On", b < 3));
+        group->addChild (std::make_unique<APC> (pid (eqBand (b, "type")), n + " Type", eq::typeNames(), b == 0 ? (int) eq::LowShelf : b == 2 ? (int) eq::HighShelf : (int) eq::Bell));
+        if (b == 0 || b == 2)
+            group->addChild (std::make_unique<APF> (pid (eqBand (b, "q")), n + " Q", skewed (0.1f, 18.0f, 1.0f), 0.7071f, qAttr));
+        if (b >= 3)
+        {
+            group->addChild (std::make_unique<APF> (pid (eqBand (b, "freq")), n + " Freq", skewed (20.0f, 20000.0f, 640.0f), defFreq[b], hz()));
+            group->addChild (std::make_unique<APF> (pid (eqBand (b, "gain")), n + " Gain", juce::NormalisableRange<float> (-24.0f, 24.0f), 0.0f, db()));
+            group->addChild (std::make_unique<APF> (pid (eqBand (b, "q")), n + " Q", skewed (0.1f, 18.0f, 1.0f), 1.0f, qAttr));
+        }
+    }
+    layout.add (std::move (group));
+}
+
 static void addVersion10Parameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
 {
     auto pid = [] (const juce::String& id) { return juce::ParameterID { id, kParamVersion }; };
@@ -568,6 +594,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addVersion07Parameters (layout);
     addVersion08Parameters (layout);
     addVersion10Parameters (layout);
+    addVersion13Parameters (layout);
     return layout;
 }
 

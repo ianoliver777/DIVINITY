@@ -1,4 +1,5 @@
 #include "Pages.h"
+#include "EqDisplay.h"
 #include "MidiGenPanel.h"
 #include "../PluginProcessor.h"
 
@@ -1007,6 +1008,13 @@ namespace
         {
             ctl.addTo (*this);
             ctl.power.onStateChange = [this] { repaint(); };
+            if (juce::String (d.key) == "eq")
+            {
+                // 1.3: the EQ is a full parametric editor instead of a knob grid
+                for (auto* k : ctl.knobs) k->setVisible (false);
+                eqEditor = std::make_unique<EqEditor> (p);
+                addAndMakeVisible (*eqEditor);
+            }
         }
         void paint (juce::Graphics& g) override
         {
@@ -1048,6 +1056,7 @@ namespace
             const int extrasY = 112;
             for (auto* c : ctl.choices) { c->setBounds (x, extrasY, 180, 30); x += 196; }
             for (auto* t : ctl.toggles) { t->setBounds (x, extrasY, 140, 30); x += 156; }
+            if (eqEditor != nullptr) { eqEditor->setBounds (10, 84, getWidth() - 20, getHeight() - 90); return; }
             if (isMultiband())
             {
                 for (int k = 0; k < ctl.knobs.size(); ++k)
@@ -1067,6 +1076,7 @@ namespace
         bool isMultiband() const { return juce::String (ctl.def.key) == "mb" && ctl.knobs.size() >= 20; }
         static int mbRowY (int row) { return 92 + row * 81; }
         FxModuleControls ctl;
+        std::unique_ptr<EqEditor> eqEditor;
     };
 }
 

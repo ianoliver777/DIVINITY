@@ -14,7 +14,7 @@ void applySoundEngine2Finish (FactoryPreset& p)
     const auto& c = p.category;
     auto is = [&c] (std::initializer_list<const char*> words) { for (auto* w : words) if (c.contains (w)) return true; return false; };
 
-    const bool lowEnd = is ({ "PERCUSSION" });
+    const bool lowEnd = is ({ "PERCUSSION", "HATS", "PERCS" });
     const bool bass   = is ({ "BASS", "REESE" });
     const bool pad    = is ({ "PAD" });
 
@@ -62,7 +62,7 @@ void applySoundEngine2Finish (FactoryPreset& p)
 static void applyWarmth (FactoryPreset& p)
 {
     const auto& c = p.category;
-    if (c == "PERCUSSION" || c == "FX") return;
+    if (c == "PERCUSSION" || c == "FX" || c == "HATS" || c == "PERCS" || p.tags.contains ("Signature")) return;   // signature sounds stay exactly as designed
     auto value = [&p] (const juce::String& id) -> juce::var
     {
         juce::var v;
@@ -77,7 +77,7 @@ static void applyWarmth (FactoryPreset& p)
     if (num (fxids::eqOn, 0) < 0.5)
         p.set (fxids::eqOn, 1).set (fxids::eqLowFreq, 140.0).set (fxids::eqLowGain, low ? 1.5 : 2.5)
          .set (fxids::eqMidFreq, 800.0).set (fxids::eqMidGain, 0.0).set (fxids::eqHighFreq, 7000.0).set (fxids::eqHighGain, -2.5);
-    const bool melodic = c == "LEAD" || c == "SYNTH" || c == "PAD" || c == "TEXTURE" || c == "SEQUENCE";
+    const bool melodic = (c == "LEAD" || c == "SYNTH" || c == "PAD" || c == "TEXTURE" || c == "SEQUENCE" || c == "ARP/SEQUENCE") && ! low;
     if (melodic && num (ids::choOn, 0) < 0.5) p.set (ids::choOn, 1).set (ids::choRate, 0.25).set (ids::choDepth, 0.3).set (ids::choMix, 0.18);
 }
 
@@ -89,7 +89,8 @@ static void finishFactoryPreset (FactoryPreset& p)
         { "REESE", 2, "Shatter" }, { "BASS", 2, "Collapse" }, { "LEAD", 0, "Ascension" }, { "SYNTH", 4, "Bloom" },
         { "PAD", 1, "Bloom" }, { "TEXTURE", 1, "Abyss" }, { "SEQUENCE", 0, "Bloom" }, { "PERCUSSION", 2, "Collapse" }, { "FX", 3, "Abyss" },
         { "WAVE", 1, "Bloom" }, { "TRAP", 2, "Collapse" }, { "TECHNO", 0, "Ascension" }, { "DUBSTEP", 2, "Shatter" },
-        { "GARAGE", 4, "Bloom" }, { "DARK GARAGE", 1, "Abyss" }, { "DNB", 2, "Shatter" }, { "CINEMATIC", 3, "Abyss" } };
+        { "GARAGE", 4, "Bloom" }, { "DARK GARAGE", 1, "Abyss" }, { "DNB", 2, "Shatter" }, { "CINEMATIC", 3, "Abyss" },
+        { "ARP/SEQUENCE", 0, "Bloom" }, { "HATS", 2, "Collapse" }, { "PERCS", 2, "Collapse" } };
     for (auto& st : styles)
         if (p.category == st.cat)
         {

@@ -345,9 +345,19 @@ GuardianBrain::Reply GuardianBrain::createSound (const juce::String& raw)
 
     const auto& all = proc.presets.getPresets();
     juce::String baseName;
+    // 1.3: the routing table speaks the old category names; map them onto the current seven
+    auto modernCat = [] (const juce::String& c, const juce::String& words)
+    {
+        if (c == "REESE") return juce::String ("BASS");
+        if (c == "PAD") return juce::String ("SYNTH");
+        if (c == "TEXTURE") return juce::String ("FX");
+        if (c == "SEQUENCE") return juce::String ("ARP/SEQUENCE");
+        if (c == "PERCUSSION") return juce::String (words.containsIgnoreCase ("Hat") || words.containsIgnoreCase ("Shaker") ? "HATS" : "PERCS");
+        return c;
+    };
     for (auto& alt : juce::StringArray::fromTokens (base->preset, ";", ""))
     {
-        const auto cat = alt.upToFirstOccurrenceOf ("|", false, false);
+        const auto cat = modernCat (alt.upToFirstOccurrenceOf ("|", false, false), alt.fromFirstOccurrenceOf ("|", false, false));
         const auto want = juce::StringArray::fromTokens (alt.fromFirstOccurrenceOf ("|", false, false), " ", "");
         for (int i = 0; i < all.size() && baseName.isEmpty(); ++i)
         {
@@ -362,7 +372,7 @@ GuardianBrain::Reply GuardianBrain::createSound (const juce::String& raw)
     // 1.2: the bank is small and hand-named, so if no name matches, start from that family's first preset
     for (auto& alt : juce::StringArray::fromTokens (base->preset, ";", ""))
     {
-        const auto cat = alt.upToFirstOccurrenceOf ("|", false, false);
+        const auto cat = modernCat (alt.upToFirstOccurrenceOf ("|", false, false), alt.fromFirstOccurrenceOf ("|", false, false));
         for (int i = 0; i < all.size() && baseName.isEmpty(); ++i)
             if (all[i].isFactory && all[i].category == cat) baseName = all[i].name;
         if (baseName.isNotEmpty()) break;

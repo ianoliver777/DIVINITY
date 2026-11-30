@@ -117,6 +117,10 @@ Granular engine → Sample engine → Spectral engine (STFT, latency reported) �
 ### Guardian Angel (v0.3.0)
 - Fully offline. Answers questions from a knowledge base + every parameter's help text; builds sounds from plain-English descriptions (type + vibe words → factory base + SOUL/macro/mod adjustments); suggests one idea at a time with one-click DO IT; musically-safe randomiser (all outputs tested audible, finite and under the ceiling); explain mode (click any control); "make it brighter / wider / grittier..." tweaks. Every change is undoable.
 
+### v1.3.0 (parametric EQ, 7 categories + style tags, garage / wave bank)
+- EQ: `DSP/EqMath.h` (RBJ designs + magnitude, shared by DSP and display). 8 bands: bands 1-3 reuse the 1.0 low/mid/high params (ranges widened to 20 Hz-20 kHz, +-24 dB, Q 0.1-18); new `eq_bN_on/type` for all, `eq_b1_q`/`eq_b3_q` for the shelves, `eq_bN_freq/gain/q` for bands 4-8. Defaults reproduce 1.2 exactly. UI: `UI/EqDisplay.*` (display + band strip) replaces the knob grid in the EQ module editor.
+- Presets: `FactoryPresetsV13Bank.inc` re-files/re-tags the best 1.2 designs into BASS/SYNTH/LEAD/ARP-SEQUENCE/HATS/PERCS/FX and adds new ones; BARNACLE BOI DIRTY REESE (tag `Signature`, skipped by the warmth pass) was matched to the reference bounce with `--renderparams` + a spectral-feature search. User presets with old categories are remapped on scan (old name kept as a tag). Browser has style-tag chips; save dialog defaults to the current category.
+
 ### v1.2.0 (screen-filling startup size, curated bank)
 - Startup size: unless `uiScaleChosen` is set (only the Size menu sets it), the editor sizes itself to 90 % of the primary display's user-area height (96 % width cap), clamped 0.5-2.4x; resize limits raised to 2.4x. Nothing is saved on close any more (a host-shrunk window can no longer stick).
 - Factory bank: `FactoryPresetsV12Core.inc` (6 per sound category) + six kept per genre in `FactoryPresetsV11Genres.inc`; the recipe bank is no longer shipped. 102 presets, releveled.
