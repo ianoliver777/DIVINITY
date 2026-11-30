@@ -108,7 +108,8 @@ void EngineParamRefs::read (EngineSnapshot& s) const noexcept
     for (int k = 0; k < kNumMacros; ++k) s.macro[(size_t) k] = f (macro[(size_t) k]);
     s.maxVoices = juce::jlimit (1, kMaxVoices, i (global[0]));
     s.bendRange = i (global[1]); s.glideMs = f (global[2]); s.voiceMode = i (global[3]); s.masterTune = f (global[4]);
-    s.v2 = i (engineMode) == (int) EngineMode::Divine2;
+    s.v2 = i (engineMode) >= (int) EngineMode::Divine2;
+    s.v3 = i (engineMode) >= (int) EngineMode::Divine3;
     s.analog = juce::jlimit (0.0f, 1.0f, f (analog));
     s.velSens = f (velSens);
     s.rndRate = f (rnd[0]); s.rndSmooth = f (rnd[1]); s.rndSync = b (rnd[2]); s.rndDiv = i (rnd[3]);
@@ -614,6 +615,15 @@ namespace
         return dsp::fastTanh (x * g) / (0.5f + 0.5f * std::sqrt (g));
     }
 
+    /** Divine 3.0 filter drive: a softer curve that adds harmonics without flattening the waveform
+        (2.0's curve squashed sustained sounds to a ~4 dB crest factor, which reads as small and weak). */
+    inline float drive3 (float x, float amount) noexcept
+    {
+        if (amount < 1.0e-4f) return x;
+        const float g = 1.0f + amount * 3.0f;
+        return dsp::fastTanh (x * g) / (0.6f + 0.4f * std::sqrt (g));
+    }
+
     // fixed, slightly irregular unison spacing: breaks up the perfectly periodic beating
     // (and the periodic centre cancellation) of evenly spaced detune
     constexpr float kUnisonIrregular[kMaxUnison] = { 1.0f, 0.93f, 1.06f, 0.97f, 1.03f, 0.91f, 1.08f, 0.96f };
@@ -949,12 +959,13 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
         for (int u = 0; u < nU; ++u)
         {
             const float spreadPos = nU > 1 ? ((float) u / (float) (nU - 1)) * 2.0f - 1.0f : 0.0f;
-            double cents = spreadPos * std::pow (detune, 1.5f) * 50.0;
+            // Divine 3.0: Serum-range detune (up to +-100 cents) so reeses and supersaws get properly fat
+            double cents = spreadPos * std::pow (detune, 1.5f) * (snap.v3 ? 100.0 : 50.0);
             if (v2)
             {
                 cents *= kUnisonIrregular[u];
                 // each unison voice wanders on its own: the stack breathes instead of phasing mechanically
-                cents += v.uniDrift[(size_t) o][(size_t) u].advance (v.driftRng, blockSecs, 0.9f) * analogAmt * (nU > 1 ? 4.0f : 1.5f);
+                cents += v.uniDrift[(size_t) o][(size_t) u].advance (v.driftRng, blockSecs, 0.9f) * analogAmt * (nU > 1 ? (snap.v3 ? 2.0f : 4.0f) : 1.5f);
             }
             // alternate sides so neighbouring detune values don't stack on one side
             const float pan = (u % 2 == 0 ? 1.0f : -1.0f) * std::abs (spreadPos) * width;
@@ -1185,10 +1196,10 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
     {
         const int type = snap.filt[(size_t) f].type;
         if (type == (int) FilterType::Off) return x;
-        const float in = v2 ? drive2 (x, drives[f]) : drive (x, drives[f]);
+        const float in = snap.v3 ? drive3 (x, drives[f]) : v2 ? drive2 (x, drives[f]) : drive (x, drives[f]);
         float y = in;
         if (type == (int) FilterType::Ladder24)
-            y = ladderTick (v.ladder[(size_t) f][(size_t) ch], c, in, v2 ? 0.55f : 0.3f);
+            y = ladderTick (v.ladder[(size_t) f][(size_t) ch], c, in, snap.v3 ? 0.4f : v2 ? 0.55f : 0.3f);
         else if (type == (int) FilterType::Comb)
             y = v.comb[(size_t) f][(size_t) ch].tick (in, combDelay[f], combFb[f]);
         else if (type == (int) FilterType::CombNeg)

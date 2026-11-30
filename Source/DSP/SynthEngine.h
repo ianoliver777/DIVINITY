@@ -34,6 +34,7 @@ struct EngineSnapshot
     int maxVoices = 8, bendRange = 2, voiceMode = 0;
     float glideMs = 0, masterTune = 0;
     bool v2 = true;          // Divine 2.0 engine (false = Classic 1.0, bit-compatible with v0.5)
+    bool v3 = true;          // Divine 3.0: wide unison range, gentler filter drive (v2 stays exactly as it was)
     float analog = 0.3f;     // organic drift amount (v2)
 
     // 0.7.0
