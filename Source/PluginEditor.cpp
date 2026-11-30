@@ -146,7 +146,7 @@ namespace
 
     const juce::StringArray& presetCategories()
     {
-        static const juce::StringArray c { "REESE", "BASS", "LEAD", "SYNTH", "PAD", "TEXTURE", "SEQUENCE", "PERCUSSION", "FX", "WAVE", "TRAP", "TECHNO", "DUBSTEP", "GARAGE", "DARK GARAGE", "DNB", "CINEMATIC" };
+        static const juce::StringArray c { "BASS", "SYNTH", "LEAD", "ARP/SEQUENCE", "HATS", "PERCS", "FX" };
         return c;
     }
 }
@@ -797,9 +797,17 @@ void DivinityEditor::savePresetDialog (bool asCopy)
     auto name = proc.presets.getCurrentName();
     if (asCopy && name != "Init") name += " Copy";
     w->addTextEditor ("name", name == "Init" ? juce::String() : name, "Name");
-    juce::StringArray cats { "User" };
-    for (auto& c : presetCategories()) cats.add (c);
+    // 1.3: the category list leads with the real categories and starts on the current sound's category
+    juce::StringArray cats (presetCategories());
+    cats.add ("User");
     w->addComboBox ("category", cats, "Category");
+    {
+        const auto& all = proc.presets.getPresets();
+        const int ci = proc.presets.getCurrentIndex();
+        const auto cur = juce::isPositiveAndBelow (ci, all.size()) ? all[ci].category : juce::String();
+        const int sel = cats.indexOf (cur, true);
+        w->getComboBoxComponent ("category")->setSelectedItemIndex (sel >= 0 ? sel : 0, juce::dontSendNotification);
+    }
     w->addButton ("Save", 1, juce::KeyPress (juce::KeyPress::returnKey));
     w->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
     juce::Component::SafePointer<DivinityEditor> safe (this);

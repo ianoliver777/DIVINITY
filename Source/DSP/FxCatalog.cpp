@@ -15,7 +15,7 @@ const std::vector<FxDef>& fxCatalog()
           { { distDrive, "Drive" }, { distTone, "Tone" }, { distMix, "Mix" } }, { distType }, {} },
         { "crush", "Bitcrusher", "Lo-fi on purpose: fewer bits and a lower sample rate for crunchy, digital grit.", crushOn,
           { { crushBits, "Bits" }, { crushDown, "Downsample" }, { crushMix, "Mix" } }, {}, {} },
-        { "eq", "EQ", "Three-band tone shaping: low shelf, sweepable bell and high shelf.", eqOn,
+        { "eq", "EQ", "Eight-band parametric EQ: drag the points on the curve, scroll for Q, double-click to add or remove a band, right-click for the band shape.", eqOn,
           { { eqLowFreq, "Low Freq" }, { eqLowGain, "Low", true }, { eqMidFreq, "Mid Freq" }, { eqMidGain, "Mid", true },
             { eqMidQ, "Mid Q" }, { eqHighFreq, "High Freq" }, { eqHighGain, "High", true } }, {}, {} },
         { "comp", "Compressor", "Evens out dynamics and adds punch. Mix below 100% for parallel compression.", compOn,
@@ -113,14 +113,14 @@ void addFxRackParameters (juce::AudioProcessorValueTreeState::ParameterLayout& l
     g->addChild (std::make_unique<APF> (pid (crushMix), "Bitcrusher Mix", lin (0, 1), 1.0f, pct));
 
     g->addChild (std::make_unique<APB> (pid (eqOn), "EQ On", false));
-    g->addChild (std::make_unique<APF> (pid (eqLowFreq), "EQ Low Freq", skew (20, 600, 120), 120.0f, hz));
-    g->addChild (std::make_unique<APF> (pid (eqLowGain), "EQ Low Gain", lin (-18, 18), 0.0f, db));
-    g->addChild (std::make_unique<APF> (pid (eqMidFreq), "EQ Mid Freq", skew (100, 10000, 1000), 1000.0f, hz));
-    g->addChild (std::make_unique<APF> (pid (eqMidGain), "EQ Mid Gain", lin (-18, 18), 0.0f, db));
-    g->addChild (std::make_unique<APF> (pid (eqMidQ), "EQ Mid Q", skew (0.3f, 8.0f, 1.0f), 0.8f,
+    g->addChild (std::make_unique<APF> (pid (eqLowFreq), "EQ Band 1 Freq", skew (20, 20000, 640), 120.0f, hz));
+    g->addChild (std::make_unique<APF> (pid (eqLowGain), "EQ Band 1 Gain", lin (-24, 24), 0.0f, db));
+    g->addChild (std::make_unique<APF> (pid (eqMidFreq), "EQ Band 2 Freq", skew (20, 20000, 640), 1000.0f, hz));
+    g->addChild (std::make_unique<APF> (pid (eqMidGain), "EQ Band 2 Gain", lin (-24, 24), 0.0f, db));
+    g->addChild (std::make_unique<APF> (pid (eqMidQ), "EQ Band 2 Q", skew (0.1f, 18.0f, 1.0f), 0.8f,
                     Attr().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 2); }).withValueFromStringFunction ([parse] (const juce::String& s) { return parse (s); })));
-    g->addChild (std::make_unique<APF> (pid (eqHighFreq), "EQ High Freq", skew (1000, 18000, 6000), 6000.0f, hz));
-    g->addChild (std::make_unique<APF> (pid (eqHighGain), "EQ High Gain", lin (-18, 18), 0.0f, db));
+    g->addChild (std::make_unique<APF> (pid (eqHighFreq), "EQ Band 3 Freq", skew (20, 20000, 640), 6000.0f, hz));
+    g->addChild (std::make_unique<APF> (pid (eqHighGain), "EQ Band 3 Gain", lin (-24, 24), 0.0f, db));
 
     g->addChild (std::make_unique<APB> (pid (compOn), "Compressor On", false));
     g->addChild (std::make_unique<APF> (pid (compThresh), "Compressor Threshold", lin (-60, 0), -18.0f, db));

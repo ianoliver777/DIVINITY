@@ -1,5 +1,6 @@
 #include "FXChain.h"
 #include "Spaces.h"
+#include "EqMath.h"
 
 namespace divinity
 {
@@ -225,34 +226,54 @@ namespace
     class EqModule : public FxModule
     {
     public:
+        // 1.3: eight-band parametric EQ (bands 1-3 keep the 1.0 low shelf / bell / high shelf params)
         explicit EqModule (juce::AudioProcessorValueTreeState& s) : FxModule (s, eqOn)
         {
-            for (auto* id : { &eqLowFreq, &eqLowGain, &eqMidFreq, &eqMidGain, &eqMidQ, &eqHighFreq, &eqHighGain }) prm.push_back (p (*id));
+            for (int b = 0; b < eq::kBands; ++b)
+                for (auto* w : { "on", "type", "freq", "gain", "q" })
+                    prm.push_back (p (eqBand (b, w)));
+            cached.assign (prm.size(), -1.0e9f);
         }
-        void prepare (double sr, int) override { fs = sr; cached.fill (-1.0e9f); reset(); }
-        void reset() override { for (auto& b : band) b.reset(); }
+        void prepare (double sr, int) override { fs = sr; std::fill (cached.begin(), cached.end(), -1.0e9f); reset(); }
+        void reset() override { for (auto& b : sec) b.reset(); }
         void process (float* L, float* R, int n, const FxContext&) noexcept override
         {
             bool changed = false;
             for (size_t i = 0; i < prm.size(); ++i) { const float v = prm[i]->load(); if (v != cached[i]) { cached[i] = v; changed = true; } }
             if (changed)
             {
-                const double ny = fs * 0.45;
-                band[0].lowShelf (fs, juce::jmin ((double) cached[0], ny), cached[1]);
-                band[1].peak (fs, juce::jmin ((double) cached[2], ny), cached[3], cached[4]);
-                band[2].highShelf (fs, juce::jmin ((double) cached[5], ny), cached[6]);
+                active = 0;
+                for (int b = 0; b < eq::kBands; ++b)
+                {
+                    const float* c = &cached[(size_t) b * 5];
+                    if (c[0] < 0.5f) continue;
+                    const int type = juce::jlimit (0, 7, (int) std::lround (c[1]));
+                    if (eq::hasGain (type) && std::abs (c[3]) < 1.0e-4f) continue;   // flat band: skip (bit-exact with 1.0 at 0 dB)
+                    for (int s2 = 0; s2 < eq::sections (type); ++s2)
+                    {
+                        const auto k = eq::design (type, fs, c[2], c[3], c[4], s2);
+                        auto& bq = sec[(size_t) active];
+                        if (! wasActive[(size_t) active]) bq.reset();
+                        bq.set (k.b0, k.b1, k.b2, 1.0, k.a1, k.a2);
+                        ++active;
+                    }
+                }
+                for (int i = 0; i < kMaxSec; ++i) wasActive[(size_t) i] = i < active;
             }
-            for (int s = 0; s < n; ++s)
+            for (int s2 = 0; s2 < n; ++s2)
             {
-                float l = L[s], r = R[s];
-                for (auto& b : band) { l = b.process (0, l); r = b.process (1, r); }
-                L[s] = l; R[s] = r;
+                float l = L[s2], r = R[s2];
+                for (int i = 0; i < active; ++i) { l = sec[(size_t) i].process (0, l); r = sec[(size_t) i].process (1, r); }
+                L[s2] = l; R[s2] = r;
             }
         }
     private:
+        static constexpr int kMaxSec = eq::kBands * 2;
         std::vector<std::atomic<float>*> prm;
-        std::array<float, 7> cached {};
-        Biquad band[3];
+        std::vector<float> cached;
+        std::array<Biquad, kMaxSec> sec;
+        std::array<bool, kMaxSec> wasActive {};
+        int active = 0;
         double fs = 44100.0;
     };
 

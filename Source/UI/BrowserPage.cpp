@@ -10,7 +10,7 @@ namespace
 {
     const juce::StringArray& browserCategories()
     {
-        static const juce::StringArray c { "ALL", "REESE", "BASS", "LEAD", "SYNTH", "PAD", "TEXTURE", "SEQUENCE", "PERCUSSION", "FX", "WAVE", "TRAP", "TECHNO", "DUBSTEP", "GARAGE", "DARK GARAGE", "DNB", "CINEMATIC", "FAVOURITES", "USER" };
+        static const juce::StringArray c { "ALL", "BASS", "SYNTH", "LEAD", "ARP/SEQUENCE", "HATS", "PERCS", "FX", "FAVOURITES", "USER" };
         return c;
     }
 
@@ -73,6 +73,20 @@ namespace
             search.setIndents (12, 8);
             search.onTextChange = [this] { refresh(); };
             addAndMakeVisible (search);
+            // 1.3: one-click style tags (they filter on the presets' searchable tags)
+            for (auto* t : { "WAVE", "GARAGE", "WITCH HOUSE", "TRAP", "DUBSTEP", "DNB", "TECHNO", "CINEMATIC" })
+            {
+                auto* b = tagButtons.add (new juce::TextButton (t));
+                b->setClickingTogglesState (true);
+                b->setRadioGroupId (777);
+                b->onClick = [this, b]
+                {
+                    activeTag = b->getToggleState() && activeTag != b->getButtonText() ? b->getButtonText() : juce::String();
+                    if (activeTag.isEmpty()) b->setToggleState (false, juce::dontSendNotification);
+                    refresh();
+                };
+                addAndMakeVisible (b);
+            }
             list.setModel (this);
             list.setRowHeight (32);
             list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
@@ -94,6 +108,7 @@ namespace
                 if (category == "FAVOURITES" && ! proc.presets.isFavourite (pr)) continue;
                 if (category == "USER" && pr.isFactory) continue;
                 if (category != "ALL" && category != "FAVOURITES" && category != "USER" && ! pr.category.equalsIgnoreCase (category)) continue;
+                if (activeTag.isNotEmpty() && ! pr.tags.containsIgnoreCase (activeTag)) continue;
                 if (q.isNotEmpty() && ! (pr.name.containsIgnoreCase (q) || pr.category.containsIgnoreCase (q)
                                          || pr.tags.containsIgnoreCase (q) || pr.description.containsIgnoreCase (q))) continue;
                 filtered.add (i);
@@ -109,14 +124,19 @@ namespace
             g.setFont (font (11.5f));
             g.drawText (juce::String (filtered.size()) + " presets", getWidth() - 220, 12, 200, 20, juce::Justification::centredRight);
             g.setFont (font (10.0f, Weight::Medium, 0.1f));
-            g.drawText ("NAME", 24, 88, 200, 14, juce::Justification::centredLeft);
-            g.drawText ("CATEGORY", getWidth() / 2 - 40, 88, 120, 14, juce::Justification::centredLeft);
-            g.drawText ("CHARACTER", getWidth() / 2 + 90, 88, 200, 14, juce::Justification::centredLeft);
+            g.drawText ("NAME", 24, 122, 200, 14, juce::Justification::centredLeft);
+            g.drawText ("CATEGORY", getWidth() / 2 - 40, 122, 120, 14, juce::Justification::centredLeft);
+            g.drawText ("TAGS", getWidth() / 2 + 90, 122, 200, 14, juce::Justification::centredLeft);
         }
         void resized() override
         {
             search.setBounds (14, 44, getWidth() - 28, 34);
-            list.setBounds (8, 106, getWidth() - 16, getHeight() - 114);
+            {
+                auto row = juce::Rectangle<int> (14, 84, getWidth() - 28, 28);
+                const int w = (row.getWidth() - 4 * (tagButtons.size() - 1)) / tagButtons.size();
+                for (auto* b : tagButtons) { b->setBounds (row.removeFromLeft (w)); row.removeFromLeft (4); }
+            }
+            list.setBounds (8, 140, getWidth() - 16, getHeight() - 148);
         }
     private:
         int getNumRows() override { return filtered.size(); }
@@ -168,6 +188,8 @@ namespace
 
         DivinityProcessor& proc;
         juce::TextEditor search;
+        juce::OwnedArray<juce::TextButton> tagButtons;
+        juce::String activeTag;
         juce::ListBox list;
         juce::Array<int> filtered;
     };

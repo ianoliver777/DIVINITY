@@ -58,6 +58,15 @@ void PresetManager::rescan()
                     p.category = f.getParentDirectory() == folder ? "User" : f.getParentDirectory().getFileName();
                 p.author = xml->getStringAttribute ("author", "User");
                 p.tags = xml->getStringAttribute ("tags");
+                // 1.3: presets saved under the old categories land in the new ones
+                {
+                    static const std::pair<const char*, const char*> legacy[] = {
+                        { "REESE", "BASS" }, { "PAD", "SYNTH" }, { "TEXTURE", "FX" }, { "SEQUENCE", "ARP/SEQUENCE" },
+                        { "PERCUSSION", "PERCS" }, { "WAVE", "SYNTH" }, { "TRAP", "BASS" }, { "TECHNO", "SYNTH" },
+                        { "DUBSTEP", "BASS" }, { "GARAGE", "SYNTH" }, { "DARK GARAGE", "SYNTH" }, { "DNB", "BASS" }, { "CINEMATIC", "SYNTH" } };
+                    for (auto& [from, to] : legacy)
+                        if (p.category.equalsIgnoreCase (from)) { if (! p.tags.containsIgnoreCase (from)) p.tags = (p.tags + " " + juce::String (from).toLowerCase()).trim(); p.category = to; break; }
+                }
                 p.description = xml->getStringAttribute ("description");
                 p.isFactory = false;
                 p.file = f;

@@ -87,7 +87,7 @@ static void addCoreBank (std::vector<Spec>& out)
           add (C, "Hyper Supersaw Lead", "Lead Supersaw Wide", "a nine-voice supersaw with an octave saw layer, OTT and ping-pong space", p); }
         { auto p = P(); p.wt (0, "Glass FM", 0.5, 0.8).uni (0, 3, 0.12, 0.8).filt (0, "Low Pass 12", 5200, 0.15)
             .env (0, 0.002, 0.6, 0.3, 0.5).env (1, 0.0, 0.35, 0.0, 0.3).mod ("ENV 2", "Filter 1 Cutoff", 0.5);
-          warm (p, false); leadSpace (p);
+          warm (p, false); leadSpace (p); p.reverb (0.88, 0.45, 0.36, 25.0);
           add (C, "Silk Pluck Lead", "Lead Pluck Glass", "a glassy FM pluck lead with a soft filter snap", p); }
         { auto p = P(); p.wt (0, "Laser Sync", 0.55, 0.8).uni (0, 3, 0.15, 0.8).filt (0, "MG Low 24", 3600, 0.25).env (0, 0.005, 0.4, 0.8, 0.4)
             .mono (70).lfo (0, "Sine", 5.5, 0.25).mod ("LFO 1", "Osc A Pitch", 0.02).dist ("Overdrive", 0.3, 0.35).comp (-24.0, 3.0, 12.0);

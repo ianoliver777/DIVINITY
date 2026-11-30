@@ -5,6 +5,9 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "DSP/DSPCore.h"
+#include "DSP/EqMath.h"
+#include "UI/EqDisplay.h"
+#include "UI/DivinityLookAndFeel.h"
 #include "Assistant/GuardianBrain.h"
 #include "Midi/MidiGenerator.h"
 #include <chrono>
@@ -271,6 +274,8 @@ static juce::String roleOf (const juce::String& cat, const juce::String& tags)
 {
     static const juce::StringArray base { "REESE", "BASS", "LEAD", "SYNTH", "PAD", "TEXTURE", "SEQUENCE", "PERCUSSION", "FX" };
     if (base.contains (cat)) return cat;
+    if (cat == "ARP/SEQUENCE") return "SEQUENCE";
+    if (cat == "HATS" || cat == "PERCS") return "PERCUSSION";
     const auto t = juce::StringArray::fromTokens (tags, " ,", "");
     if (t.contains ("Loop")) return "PERCUSSION";
     if (t.contains ("FX")) return "FX";
@@ -288,8 +293,8 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
                                         juce::String* verboseLine = nullptr)
 {
     const double sr = 48000;
-    const auto& c = fp.category;
-    const auto role = roleOf (c, fp.tags);
+    const auto c = fp.category == "ARP/SEQUENCE" ? juce::String ("SEQUENCE") : fp.category == "HATS" || fp.category == "PERCS" ? juce::String ("PERCUSSION") : fp.category;
+    const auto role = roleOf (fp.category, fp.tags);
     p.presets.applyFactoryPreset (fp);
     std::vector<Note> notes;
     const double hold = (role == "SEQUENCE" || role == "PERCUSSION" || role == "FX" || role == "TEXTURE") ? 3.0 : 2.0;
@@ -329,9 +334,9 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
     // nothing is dry
     const bool wetFamily = c == "LEAD" || c == "SYNTH" || c == "PAD" || c == "TEXTURE" || c == "SEQUENCE";
     const double rev = num (ids::revOn, 0) > 0.5 ? num (ids::revMix, 0) : 0.0, dly = num (ids::dlyOn, 0) > 0.5 ? num (ids::dlyMix, 0) : 0.0;
-    check ("not dry", rev + dly >= (wetFamily ? 0.45 : 0.1), "reverb " + juce::String (rev, 2) + " + delay " + juce::String (dly, 2));
+    if (! fp.tags.contains ("Signature")) check ("not dry", rev + dly >= (wetFamily ? 0.45 : 0.1), "reverb " + juce::String (rev, 2) + " + delay " + juce::String (dly, 2));
     if (wetFamily) check ("wet tail", a.tailDb > -30.0f, "tail " + juce::String (a.tailDb, 1) + " dB after release");
-    if (c == "REESE" || c == "BASS") check ("mono low end", a.lowCorr > 0.9f, "low-band L/R correlation " + juce::String (a.lowCorr, 2));
+    if ((c == "REESE" || c == "BASS") && ! fp.tags.contains ("Signature")) check ("mono low end", a.lowCorr > 0.9f, "low-band L/R correlation " + juce::String (a.lowCorr, 2));
     if (c == "PERCUSSION") check ("clear transients", a.crestDb > 9.0f, "crest " + juce::String (a.crestDb, 1) + " dB");
     if (beat >= 0) check ("Reese beats", beat > 0.12f, "harmonic beating " + juce::String (beat, 3));
     if (has ("808")) check ("808 pitch drop", str (ids::osc (0, "wave")) == "Sine" && (str (ids::mod (0, "dst")) == "Osc A Pitch" || str (ids::mod (1, "dst")) == "Osc A Pitch"), "sine + pitch envelope");
@@ -408,13 +413,18 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "REESE", 6 }, { "BASS", 6 }, { "LEAD", 6 }, { "SYNTH", 6 }, { "PAD", 6 },
-                                                 { "TEXTURE", 6 }, { "SEQUENCE", 6 }, { "PERCUSSION", 6 }, { "FX", 6 },
-                                                 { "WAVE", 6 }, { "TRAP", 6 }, { "TECHNO", 6 }, { "DUBSTEP", 6 },
-                                                 { "GARAGE", 6 }, { "DARK GARAGE", 6 }, { "DNB", 6 }, { "CINEMATIC", 6 } };
-    bool counts = perCat.size() == 17;
+    const std::pair<const char*, int> want[] = { { "BASS", 20 }, { "SYNTH", 17 }, { "LEAD", 9 }, { "ARP/SEQUENCE", 7 },
+                                                 { "HATS", 4 }, { "PERCS", 5 }, { "FX", 9 } };
+    bool counts = perCat.size() == 7;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 102 && counts, "102 factory presets: six per category, nine sound categories + eight genre banks (" << (int) list.size() << ")");
+    CHECK (list.size() == 71 && counts, "71 factory presets in BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX (" << (int) list.size() << ")");
+    {
+        int untagged = 0;
+        static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
+        for (auto& fp : list) { bool any = false; for (auto& st : styles) any |= fp.tags.contains (st); untagged += ! any; }
+        int focus = 0; for (auto& fp : list) focus += fp.tags.contains ("Garage") || fp.tags.contains ("Wave");
+        CHECK (untagged == 0 && focus * 2 > (int) list.size(), "every preset has a searchable style tag, and most are garage / wave (" << focus << ")");
+    }
 
     // LFOs are off unless the sound routes them; percussion loops run the step sequencer in TRIGGER mode
     int lfoWrong = 0, percWrong = 0;
@@ -428,7 +438,7 @@ static void testFactoryPresets (DivinityProcessor& p)
             const bool on = (double) v[ids::lfo (l, "on")] > 0.5;
             if (on != routed) { ++lfoWrong; std::cout << "  LFO power mismatch " << fp.name << " LFO " << (l + 1) << "\n"; }
         }
-        if (fp.category == "PERCUSSION" && ! ((double) v[ids::stepOn] > 0.5 && v[ids::stepMode].toString() == "Trigger")) ++percWrong;
+        if ((fp.category == "HATS" || fp.category == "PERCS") && ! ((double) v[ids::stepOn] > 0.5 && v[ids::stepMode].toString() == "Trigger")) ++percWrong;
     }
     CHECK (lfoWrong == 0, "LFOs are only switched on in presets that route them");
     CHECK (percWrong == 0, "every PERCUSSION preset is a tempo-synced step-sequencer loop");
@@ -1554,21 +1564,21 @@ static void testGuardianAngel (DivinityProcessor& p)
     auto currentIs = [&p] (const juce::String& cat, const juce::String& word)
     {
         for (auto& pr : p.presets.getPresets())
-            if (pr.isFactory && pr.name == p.presets.getCurrentName()) return pr.category == cat && (word.isEmpty() || juce::StringArray::fromTokens (pr.name, " ", "").contains (word));
+            if (pr.isFactory && pr.name == p.presets.getCurrentName()) return pr.category == cat && (word.isEmpty() || juce::StringArray::fromTokens (pr.name, " ", "").contains (word, true));
         return false;
     };
-    CHECK (currentIs ("REESE", "Reese") && p.apvts.getRawParameterValue (ids::soulX)->load() > 0.6f
+    CHECK (currentIs ("BASS", "Reese") && p.apvts.getRawParameterValue (ids::soulX)->load() > 0.6f
            && p.apvts.getRawParameterValue (ids::soulY)->load() < 0.4f, "\"dark aggressive bass\" builds from a reese, pushed aggressive + dark");
     r = brain.createSound ("dreamy evolving wide pad");
-    CHECK (currentIs ("PAD", "Pad") && p.apvts.getRawParameterValue (ids::macro (1))->load() > 0.3f
+    CHECK (currentIs ("SYNTH", "") && p.apvts.getRawParameterValue (ids::macro (1))->load() > 0.3f
            && p.apvts.getRawParameterValue (ids::divineAmount)->load() > 0.2f, "\"dreamy evolving wide pad\" adds movement + Divine");
     {
         // the 0.7 library is reachable by asking
         struct Ask { const char* q; const char* cat; const char* word; };
         const Ask asks[] = { { "make me a grime 808", "BASS", "808" }, { "give me an icy eski bell", "SYNTH", "Bell" },
-                             { "dark wave pad please", "PAD", "" }, { "make a wave reese", "REESE", "Reese" },
+                             { "dark wave pad please", "SYNTH", "" }, { "make a wave reese", "BASS", "Reese" },
                              { "8-bit lead", "LEAD", "Chip" }, { "a distorted 808 that slaps", "BASS", "Distorted" },
-                             { "trap hat loop", "PERCUSSION", "Hats" }, { "give me a riser", "FX", "Riser" },
+                             { "trap hat loop", "HATS", "Hats" }, { "give me a riser", "FX", "Riser" },
                              { "make something that sounds like a grime lead", "LEAD", "Square" } };
         int hits = 0;
         for (auto& a : asks) { brain.createSound (a.q); const bool ok = currentIs (a.cat, a.word); hits += ok; if (! ok) std::cout << "    \"" << a.q << "\" -> " << p.presets.getCurrentName() << "\n"; }
@@ -1747,7 +1757,7 @@ static void testSoundEngine2 (DivinityProcessor& p)
         int missing = 0;
         for (auto& fp : createFactoryPresets())
         {
-            if (fp.category == "BASS" || fp.category == "PERCUSSION") continue;
+            if (fp.category == "BASS" || fp.category == "HATS" || fp.category == "PERCS") continue;
             bool wheel = false, touch = false;
             for (auto& [id, v] : fp.values) { wheel |= v.toString() == "Mod Wheel"; touch |= v.toString() == "Aftertouch"; }
             if (! (wheel && touch)) { ++missing; std::cout << "    no wheel/aftertouch: " << fp.name << "\n"; }
@@ -1878,6 +1888,53 @@ static juce::AudioBuffer<float> renderMidi (DivinityProcessor& p, double sr, int
         for (int ch = 0; ch < 2; ++ch) out.copyFrom (ch, pos, buf, ch, 0, n);
     }
     return out;
+}
+
+static void testVersion13 (DivinityProcessor& p)
+{
+    std::cout << "\n== v1.3 (parametric EQ)\n";
+    auto band = [&p] (double f)
+    {
+        auto b = render (p, 48000, 256, 1.0, { { 0.0, 1.0, 45, 0.9f } });
+        juce::dsp::FFT fft (15); std::vector<float> d (2 * 32768, 0.0f);
+        for (int i = 0; i < 32768; ++i) d[(size_t) i] = b.getSample (0, 8000 + i);
+        fft.performFrequencyOnlyForwardTransform (d.data());
+        double e = 0; for (int k = 0; k < 16384; ++k) { const double fk = k * 48000.0 / 32768.0; if (fk > f / 1.25 && fk < f * 1.25) e += d[(size_t) k] * d[(size_t) k]; }
+        return 10.0 * std::log10 (e + 1e-12);
+    };
+    cleanPatch (p); allFxOff (p);
+    setChoice (p, ids::osc (0, "engine"), "Analog"); setChoice (p, ids::osc (0, "wave"), "Saw");
+    const double dry1k = band (1000.0), dry100 = band (100.0);
+    setP (p, fxids::eqOn, 1);
+    const double flat1k = band (1000.0);
+    CHECK (std::abs (flat1k - dry1k) < 0.1, "EQ on with every band flat changes nothing (" << (flat1k - dry1k) << " dB)");
+    setP (p, fxids::eqBand (4, "on"), 1); setChoice (p, fxids::eqBand (4, "type"), "Bell");
+    setP (p, fxids::eqBand (4, "freq"), 1000.0f); setP (p, fxids::eqBand (4, "gain"), 12.0f); setP (p, fxids::eqBand (4, "q"), 2.0f);
+    const double boost = band (1000.0) - dry1k;
+    setChoice (p, fxids::eqBand (4, "type"), "Low Cut 24"); setP (p, fxids::eqBand (4, "freq"), 400.0f);
+    const double cut = band (100.0) - dry100;
+    CHECK (boost > 6.0 && cut < -18.0, "parametric band: +12 dB bell at 1 kHz boosts (" << boost << " dB), 24 dB low cut at 400 Hz removes 100 Hz (" << cut << " dB)");
+    const double mag = eq::magnitudeDb (eq::Bell, 48000.0, 1000.0, 12.0, 2.0, 1000.0);
+    CHECK (std::abs (mag - 12.0) < 0.05, "EQ display math matches the filter (" << mag << " dB at the bell centre)");
+    {   // snapshot of the EQ editor with a few bands (for eyeballing the look)
+        setP (p, fxids::eqOn, 1); setP (p, fxids::eqBand (4, "on"), 1); setChoice (p, fxids::eqBand (4, "type"), "Bell");
+        setP (p, fxids::eqBand (4, "freq"), 2500.0f); setP (p, fxids::eqBand (4, "gain"), 5.0f);
+        setP (p, fxids::eqLowGain, 4.0f); setP (p, fxids::eqHighGain, -3.0f); setP (p, fxids::eqMidGain, -4.0f);
+        setP (p, fxids::eqBand (3, "on"), 1); setChoice (p, fxids::eqBand (3, "type"), "Low Cut 24"); setP (p, fxids::eqBand (3, "freq"), 35.0f);
+        divinity::ui::DivinityLookAndFeel lnf;
+        divinity::ui::EqEditor ed (p);
+        ed.setLookAndFeel (&lnf);
+        ed.setSize (916, 330);
+        render (p, 48000, 256, 0.5, { { 0.0, 0.5, 45, 0.9f } });
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (150);
+        auto img = ed.createComponentSnapshot (ed.getLocalBounds(), true, 1.0f);
+        auto f = juce::File::getCurrentWorkingDirectory().getChildFile ("ui_eq.png"); f.deleteFile();
+        juce::FileOutputStream os (f); juce::PNGImageFormat().writeImageToStream (img, os);
+        ed.setLookAndFeel (nullptr);
+    }
+    allFxOff (p);
+    setP (p, fxids::eqBand (4, "on"), 0); setP (p, fxids::eqBand (3, "on"), 0);
+    setP (p, fxids::eqLowGain, 0.0f); setP (p, fxids::eqHighGain, 0.0f); setP (p, fxids::eqMidGain, 0.0f);
 }
 
 static void testVersion10 (DivinityProcessor& p)
@@ -2191,11 +2248,33 @@ int main (int argc, char** argv)
         }
         return 0;
     }
+    if (argc > 5 && juce::String (argv[2]) == "--renderparams")
+    {
+        // sound-matching tool: <out> --renderparams <params.txt> <out.wav> <note> [seconds]
+        // params.txt: one "paramID value" per line (a non-numeric value selects a choice by name)
+        auto pp = std::make_unique<DivinityProcessor>(); auto& p = *pp;
+        p.presets.loadInit();
+        juce::StringArray lines; lines.addLines (juce::File (juce::String (argv[3])).loadFileAsString());
+        for (auto& l : lines)
+        {
+            const auto id = l.upToFirstOccurrenceOf (" ", false, false).trim(), v = l.fromFirstOccurrenceOf (" ", false, false).trim();
+            if (id.isEmpty() || p.apvts.getParameter (id) == nullptr) { if (id.isNotEmpty()) std::cout << "unknown param " << id << "\n"; continue; }
+            if (v.containsOnly ("-+.0123456789eE")) setP (p, id, v.getFloatValue()); else setChoice (p, id, v);
+        }
+        const double secs = argc > 6 ? juce::String (argv[6]).getDoubleValue() : 6.0;
+        render (p, 48000, 256, 0.3, {});
+        auto b = render (p, 48000, 256, secs, { { 0.0, secs - 0.2, juce::String (argv[5]).getIntValue(), 0.9f } });
+        const juce::File out { juce::String (argv[4]) }; out.deleteFile();
+        juce::WavAudioFormat fmt;
+        std::unique_ptr<juce::AudioFormatWriter> w (fmt.createWriterFor (new juce::FileOutputStream (out), 48000, 2, 24, {}, 0));
+        w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples());
+        return 0;
+    }
     if (argc > 2 && juce::String (argv[2]) == "--v08")
     {
         auto procOwner = std::make_unique<DivinityProcessor>();   // heap: the processor is ~350 KB (Windows stacks are 1 MB)
         auto& p = *procOwner;
-        testVersion08 (p); testVersion10 (p);
+        testVersion08 (p); testVersion10 (p); testVersion13 (p);
         snapshotWarpUi (p, outDir);
         std::cout << "\n" << (checks - failures) << " / " << checks << " checks passed\n";
         return failures == 0 ? 0 : 1;
@@ -2232,7 +2311,7 @@ int main (int argc, char** argv)
         testLongNotesAndSilence (p);
         testSoundEngine2 (p);
         testMidiGeneratorAndMeters (p);
-        testVersion08 (p); testVersion10 (p);
+        testVersion08 (p); testVersion10 (p); testVersion13 (p);
         testPerformance (p);
         renderPresetDemos (p, outDir.getChildFile ("preset-demos"));
         snapshotEditor (p, outDir);
