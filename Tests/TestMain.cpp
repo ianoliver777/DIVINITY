@@ -317,7 +317,7 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
     }
     const auto words = juce::StringArray::fromTokens (fp.name, " ", "");
     auto has = [&words] (const char* w) { return words.contains (w); };
-    const float beat = has ("Reese") ? beatingAmount (p, fp) : -1.0f;
+    const float beat = has ("Reese") && ! fp.tags.contains ("Signature") ? beatingAmount (p, fp) : -1.0f;   // matched sounds follow their reference (GARAGE REESE is a mono reese)
 
     juce::StringArray fails;
     auto check = [&] (const juce::String& claim, bool ok, const juce::String& why)
@@ -335,7 +335,7 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
     const bool wetFamily = c == "LEAD" || c == "SYNTH" || c == "PAD" || c == "TEXTURE" || c == "SEQUENCE";
     const double rev = num (ids::revOn, 0) > 0.5 ? num (ids::revMix, 0) : 0.0, dly = num (ids::dlyOn, 0) > 0.5 ? num (ids::dlyMix, 0) : 0.0;
     if (! fp.tags.contains ("Signature")) check ("not dry", rev + dly >= (wetFamily ? 0.45 : 0.1), "reverb " + juce::String (rev, 2) + " + delay " + juce::String (dly, 2));
-    if (wetFamily) check ("wet tail", a.tailDb > -30.0f, "tail " + juce::String (a.tailDb, 1) + " dB after release");
+    if (wetFamily && ! fp.tags.contains ("Signature")) check ("wet tail", a.tailDb > -30.0f, "tail " + juce::String (a.tailDb, 1) + " dB after release");
     if ((c == "REESE" || c == "BASS") && ! fp.tags.contains ("Signature")) check ("mono low end", a.lowCorr > 0.9f, "low-band L/R correlation " + juce::String (a.lowCorr, 2));
     if (c == "PERCUSSION") check ("clear transients", a.crestDb > 9.0f, "crest " + juce::String (a.crestDb, 1) + " dB");
     if (beat >= 0) check ("Reese beats", beat > 0.12f, "harmonic beating " + juce::String (beat, 3));
@@ -413,11 +413,10 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 17 }, { "SYNTH", 15 }, { "LEAD", 6 }, { "ARP/SEQUENCE", 7 },
-                                                 { "DRUMS", 9 }, { "FX", 9 } };
-    bool counts = perCat.size() == 6;
+    const std::pair<const char*, int> want[] = { { "BASS", 23 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
+    bool counts = perCat.size() == 5;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 63 && counts, "63 factory presets in BASS, SYNTH, LEAD, ARP/SEQUENCE, DRUMS, FX (" << (int) list.size() << ")");
+    CHECK (list.size() == 59 && counts, "59 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
@@ -1575,14 +1574,11 @@ static void testGuardianAngel (DivinityProcessor& p)
     {
         // the 0.7 library is reachable by asking
         struct Ask { const char* q; const char* cat; const char* word; };
-        const Ask asks[] = { { "make me a grime 808", "BASS", "808" }, { "give me an icy eski bell", "SYNTH", "Bell" },
-                             { "dark wave pad please", "SYNTH", "" }, { "make a wave reese", "BASS", "Reese" },
-                             { "8-bit lead", "LEAD", "Chip" }, { "a distorted 808 that slaps", "BASS", "Distorted" },
-                             { "trap hat loop", "DRUMS", "Hats" }, { "give me a riser", "FX", "Riser" },
-                             { "make something that sounds like a grime lead", "LEAD", "Square" } };
+        const Ask asks[] = { { "dark wave pad please", "SYNTH", "" }, { "make a wave reese", "BASS", "Reese" },
+                             { "give me a saw lead", "LEAD", "Saw" }, { "trap hat loop", "DRUMS", "Hats" }, { "give me a riser", "FX", "Riser" } };
         int hits = 0;
         for (auto& a : asks) { brain.createSound (a.q); const bool ok = currentIs (a.cat, a.word); hits += ok; if (! ok) std::cout << "    \"" << a.q << "\" -> " << p.presets.getCurrentName() << "\n"; }
-        CHECK (hits == 9, "Guardian Angel builds from the matching family of the bank (" << hits << "/9)");
+        CHECK (hits == 5, "Guardian Angel builds from the matching family of the bank (" << hits << "/5)");
         r = brain.ask ("how do i use the arp");
         CHECK (r.text.contains ("ARP") && r.text.contains ("LATCH"), "Guardian Angel explains the arpeggiator");
     }
@@ -2263,7 +2259,9 @@ int main (int argc, char** argv)
         }
         const double secs = argc > 6 ? juce::String (argv[6]).getDoubleValue() : 6.0;
         render (p, 48000, 256, 0.3, {});
-        auto b = render (p, 48000, 256, secs, { { 0.0, secs - 0.2, juce::String (argv[5]).getIntValue(), 0.9f } });
+        const double hold = argc > 7 ? juce::String (argv[7]).getDoubleValue() : secs - 0.2;
+        const float vel = argc > 8 ? juce::String (argv[8]).getFloatValue() : 0.9f;
+        auto b = render (p, 48000, 256, secs, { { 0.0, hold, juce::String (argv[5]).getIntValue(), vel } });
         const juce::File out { juce::String (argv[4]) }; out.deleteFile();
         juce::WavAudioFormat fmt;
         std::unique_ptr<juce::AudioFormatWriter> w (fmt.createWriterFor (new juce::FileOutputStream (out), 48000, 2, 24, {}, 0));

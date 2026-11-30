@@ -40,6 +40,14 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.0.0
+- All earlier factory presets are replaced. The new bank starts from barnacle boi's own sounds, matched to his Serum bounces: BARNACLE BOI REESE STAB, BASIC REESE, GARAGE REESE, POWERFUL REESE, WIDE REESE, SAW LEAD (+ BARNACLE BOI DIRTY REESE).
+- More of that vibe: Deep / Bright / Motion versions of every reese, saw-lead variations, lush saw chords / pads.
+- Extended DRUMS (15 tempo-synced loops - hold one key) and FX (16: risers, downlifter, impacts, atmospheres...).
+- Categories: BASS, LEAD, SYNTH, DRUMS, FX.
+- Velocity: every preset (and Init) plays at full level - the VEL knob at 0% means key pressure does not change the volume. Turn VEL up if you want it.
+- Your own saved presets are never touched.
+
 NEW IN 1.3.1
 - Vocal / choir presets removed. HATS and PERCS are now one DRUMS category.
 - Every factory preset is about 5 dB louder (Serum-pack level); the limiter still keeps peaks under -0.3 dB.
