@@ -117,6 +117,9 @@ Granular engine → Sample engine → Spectral engine (STFT, latency reported) �
 ### Guardian Angel (v0.3.0)
 - Fully offline. Answers questions from a knowledge base + every parameter's help text; builds sounds from plain-English descriptions (type + vibe words → factory base + SOUL/macro/mod adjustments); suggests one idea at a time with one-click DO IT; musically-safe randomiser (all outputs tested audible, finite and under the ceiling); explain mode (click any control); "make it brighter / wider / grittier..." tweaks. Every change is undoable.
 
+### v2.1.1 (subtle stereo + movement)
+- gen_bank polish pass on every matched-bank preset: LFO 3 (0.13 Hz sine) -> Osc A Detune 0.06 via mod slot 7, LFO 4 (0.21 Hz tri) -> Filter 1 Cutoff 0.04 via slot 8, dimension chorus (rate 0.18, depth 0.28, mix 0.16) when off, stereo width x1.1 + 0.08 (Mono-tagged floor 0.6), osc A width +0.12, mono bass crossover 150 -> 80 Hz. Side/mid at C1 now -7 dB on dirty/basic (refs -7/-8), -5..-11 dB on the rest.
+
 ### v2.1.0 (Divine 3.0 engine)
 - `engine_mode` choice gains "Divine 3.0" (default index 2; `snap.v3`, implies v2). v3: unison cents = spread * detune^1.5 * 100 (2.0: * 50), per-voice wander halved, filter pre-drive `drive3` (g = 1 + 3a, gentler compensation) and ladder in-loop saturation 0.4 (2.0: 0.55). Measured on the references: 2.0's drive squashed sustained reeses to ~4 dB crest vs 7-10 dB in the Serum bounces.
 - Matcher adds crest factor and short-term level swing (beating depth) to the distance.
