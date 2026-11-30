@@ -18,9 +18,6 @@ static void buildBankV13 (std::vector<Spec>& specs)
         { "Velvet Undertow Bass",   "BASS", "Wave Witch House Reese Smooth Warm" },
         { "Liquid Steel",           "BASS", "Wave DnB Reese Smooth Liquid" },
         { "Ghost Hoover",           "BASS", "Wave Reese Hoover Glide" },
-        { "Mirror Vowel Reese",     "BASS", "Wave Garage Reese Vocal" },
-        { "Weeping Vowel Bass",     "BASS", "Wave Witch House Vocal Bass" },
-        { "Underpass Warp",         "BASS", "Garage Dark Garage Reese Detuned" },
         { "Bumping Warp Bass",      "BASS", "Garage Speed Garage UKG Bouncy" },
         { "Speed Garage Sub",       "BASS", "Garage UKG Sub Glide" },
         { "Shadow Sub Slide",       "BASS", "Garage Dark Garage Sub Glide" },
@@ -33,12 +30,10 @@ static void buildBankV13 (std::vector<Spec>& specs)
         // SYNTH: lush pads, chords and keys
         { "Frozen Horizon Pad",     "SYNTH", "Wave Witch House Pad Lush Wide" },
         { "Heavenly Saw Pad",       "SYNTH", "Wave Pad Supersaw Lush" },
-        { "Ghost Choir Veil",       "SYNTH", "Wave Witch House Choir Airy" },
         { "Glass Cloud",            "SYNTH", "Wave Pad Glass Lush" },
         { "Analog Dusk",            "SYNTH", "Wave Pad Analog Warm" },
         { "PWM Velvet",             "SYNTH", "Garage Pad Soft" },
         { "Warm Strings",           "SYNTH", "Cinematic Wave Strings" },
-        { "Night Bus Choir",        "SYNTH", "Dark Garage Wave Choir" },
         { "Late Night Rhodes Chords", "SYNTH", "Garage UKG Keys Chords Lush" },
         { "Warm Keys",              "SYNTH", "Garage Keys EPiano" },
         { "Two-Step Organ Stab",    "SYNTH", "Garage UKG Organ Stab" },
@@ -48,10 +43,7 @@ static void buildBankV13 (std::vector<Spec>& specs)
         { "Rusty Bell",             "SYNTH", "Dark Garage Bell Lo-Fi" },
         // LEAD
         { "Neon Mirage Lead",       "LEAD", "Wave Lead Analog Glide" },
-        { "Witch Vox Lead",         "LEAD", "Witch House Wave Lead Vocal" },
-        { "Angel Choir Lead",       "LEAD", "Wave Lead Vocal Choir" },
         { "UKG Whistle Lead",       "LEAD", "Garage UKG Lead Square" },
-        { "Vocal Chop Pluck",       "LEAD", "Garage UKG Pluck Vocal" },
         { "Silk Pluck Lead",        "LEAD", "Garage Wave Pluck Glass" },
         { "Hyper Supersaw Lead",    "LEAD", "Dubstep Trance Lead Supersaw" },
         { "Sync Wire Lead",         "LEAD", "Trap Lead Sync" },
@@ -64,14 +56,13 @@ static void buildBankV13 (std::vector<Spec>& specs)
         { "Hypnotic Bloop",         "ARP/SEQUENCE", "Techno Arp" },
         { "Acid Sequence",          "ARP/SEQUENCE", "Techno Acid Sequence" },
         { "Trance Chop Chords",     "ARP/SEQUENCE", "Trance Sequence Chords" },
-        // HATS
-        { "Trap Hats Roll",         "HATS", "Trap Hats Loop" },
-        { "Shaker Groove",          "HATS", "Garage Shaker Loop" },
-        // PERCS
-        { "Two-Step Snaps",         "PERCS", "Garage UKG Snap Loop" },
-        { "Bounce Claps",           "PERCS", "Garage Trap Clap Loop" },
-        { "Four Floor Kick",        "PERCS", "Techno Garage Kick Loop" },
-        { "Tuned Ticks",            "PERCS", "Garage Techno Perc Loop" },
+        // DRUMS
+        { "Trap Hats Roll",         "DRUMS", "Trap Hats Loop" },
+        { "Shaker Groove",          "DRUMS", "Garage Shaker Loop" },
+                { "Two-Step Snaps",         "DRUMS", "Garage UKG Snap Loop" },
+        { "Bounce Claps",           "DRUMS", "Garage Trap Clap Loop" },
+        { "Four Floor Kick",        "DRUMS", "Techno Garage Kick Loop" },
+        { "Tuned Ticks",            "DRUMS", "Garage Techno Perc Loop" },
         // FX
         { "Sky Riser",              "FX", "FX Riser Build" },
         { "Deep Impact",            "FX", "FX Impact Cinematic" },
@@ -131,11 +122,11 @@ static void buildBankV13 (std::vector<Spec>& specs)
     // ---- HATS / PERCS: garage grooves
     { auto p = P(); loop (p, "Hat Closed", 0.8);
       p.steps ("9030903390309030", "1", "s", {}, "1/16", 16, 0.25, true).reverb (0.35, 0.6, 0.12).trans (0.5, -0.2);
-      add ("HATS", "Two-Step Hats", "Garage UKG Hats Loop Swing", "swung 2-step closed hats with ghost notes", p); }
+      add ("DRUMS", "Two-Step Hats", "Garage UKG Hats Loop Swing", "swung 2-step closed hats with ghost notes", p); }
     { auto p = P(); loop (p, "Hat Open", 0.75);
       p.steps ("0090009000900090", "1", "s", {}, "1/16", 16, 0.15, true).reverb (0.4, 0.6, 0.12).trans (0.4, 0.0);
-      add ("HATS", "Offbeat Open Hats", "Garage Speed Garage Hats Loop", "open hats on every offbeat", p); }
+      add ("DRUMS", "Offbeat Open Hats", "Garage Speed Garage Hats Loop", "open hats on every offbeat", p); }
     { auto p = P(); loop (p, "Rim", 0.8);
       p.steps ("0900090009000909", "1", "s", { 0, 0, 0, 3 }, "1/16", 16, 0.2, true).delay ("1/8 D", 0.3, 0.12).reverb (0.45, 0.6, 0.12).trans (0.4, -0.2);
-      add ("PERCS", "Skippy Rims", "Garage Dark Garage Rim Loop", "skippy swung rimshots with a pitched ghost", p); }
+      add ("DRUMS", "Skippy Rims", "Garage Dark Garage Rim Loop", "skippy swung rimshots with a pitched ghost", p); }
 }

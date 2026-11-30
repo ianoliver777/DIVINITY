@@ -40,6 +40,10 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 1.3.1
+- Vocal / choir presets removed. HATS and PERCS are now one DRUMS category.
+- Every factory preset is about 5 dB louder (Serum-pack level); the limiter still keeps peaks under -0.3 dB.
+
 NEW IN 1.3.0
 - EQ is now an 8-band parametric EQ: drag the numbered points (frequency / gain), scroll on a point for Q, double-click empty space to add a band, double-click a point to remove it, right-click for the shape (bell, shelves, 12/24 dB cuts, notch). Band strip underneath for exact values.
 - Categories are now BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX. Presets you saved under the old categories move to the matching new one automatically.

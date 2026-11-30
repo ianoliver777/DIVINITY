@@ -146,7 +146,7 @@ namespace
 
     const juce::StringArray& presetCategories()
     {
-        static const juce::StringArray c { "BASS", "SYNTH", "LEAD", "ARP/SEQUENCE", "HATS", "PERCS", "FX" };
+        static const juce::StringArray c { "BASS", "SYNTH", "LEAD", "ARP/SEQUENCE", "DRUMS", "FX" };
         return c;
     }
 }

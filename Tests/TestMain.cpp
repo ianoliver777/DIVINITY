@@ -275,7 +275,7 @@ static juce::String roleOf (const juce::String& cat, const juce::String& tags)
     static const juce::StringArray base { "REESE", "BASS", "LEAD", "SYNTH", "PAD", "TEXTURE", "SEQUENCE", "PERCUSSION", "FX" };
     if (base.contains (cat)) return cat;
     if (cat == "ARP/SEQUENCE") return "SEQUENCE";
-    if (cat == "HATS" || cat == "PERCS") return "PERCUSSION";
+    if (cat == "HATS" || cat == "PERCS" || cat == "DRUMS") return "PERCUSSION";
     const auto t = juce::StringArray::fromTokens (tags, " ,", "");
     if (t.contains ("Loop")) return "PERCUSSION";
     if (t.contains ("FX")) return "FX";
@@ -293,7 +293,7 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
                                         juce::String* verboseLine = nullptr)
 {
     const double sr = 48000;
-    const auto c = fp.category == "ARP/SEQUENCE" ? juce::String ("SEQUENCE") : fp.category == "HATS" || fp.category == "PERCS" ? juce::String ("PERCUSSION") : fp.category;
+    const auto c = fp.category == "ARP/SEQUENCE" ? juce::String ("SEQUENCE") : fp.category == "DRUMS" ? juce::String ("PERCUSSION") : fp.category;
     const auto role = roleOf (fp.category, fp.tags);
     p.presets.applyFactoryPreset (fp);
     std::vector<Note> notes;
@@ -413,11 +413,11 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 20 }, { "SYNTH", 17 }, { "LEAD", 9 }, { "ARP/SEQUENCE", 7 },
-                                                 { "HATS", 4 }, { "PERCS", 5 }, { "FX", 9 } };
-    bool counts = perCat.size() == 7;
+    const std::pair<const char*, int> want[] = { { "BASS", 17 }, { "SYNTH", 15 }, { "LEAD", 6 }, { "ARP/SEQUENCE", 7 },
+                                                 { "DRUMS", 9 }, { "FX", 9 } };
+    bool counts = perCat.size() == 6;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 71 && counts, "71 factory presets in BASS, SYNTH, LEAD, ARP/SEQUENCE, HATS, PERCS, FX (" << (int) list.size() << ")");
+    CHECK (list.size() == 63 && counts, "63 factory presets in BASS, SYNTH, LEAD, ARP/SEQUENCE, DRUMS, FX (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
@@ -438,7 +438,7 @@ static void testFactoryPresets (DivinityProcessor& p)
             const bool on = (double) v[ids::lfo (l, "on")] > 0.5;
             if (on != routed) { ++lfoWrong; std::cout << "  LFO power mismatch " << fp.name << " LFO " << (l + 1) << "\n"; }
         }
-        if ((fp.category == "HATS" || fp.category == "PERCS") && ! ((double) v[ids::stepOn] > 0.5 && v[ids::stepMode].toString() == "Trigger")) ++percWrong;
+        if (fp.category == "DRUMS" && ! ((double) v[ids::stepOn] > 0.5 && v[ids::stepMode].toString() == "Trigger")) ++percWrong;
     }
     CHECK (lfoWrong == 0, "LFOs are only switched on in presets that route them");
     CHECK (percWrong == 0, "every PERCUSSION preset is a tempo-synced step-sequencer loop");
@@ -1578,7 +1578,7 @@ static void testGuardianAngel (DivinityProcessor& p)
         const Ask asks[] = { { "make me a grime 808", "BASS", "808" }, { "give me an icy eski bell", "SYNTH", "Bell" },
                              { "dark wave pad please", "SYNTH", "" }, { "make a wave reese", "BASS", "Reese" },
                              { "8-bit lead", "LEAD", "Chip" }, { "a distorted 808 that slaps", "BASS", "Distorted" },
-                             { "trap hat loop", "HATS", "Hats" }, { "give me a riser", "FX", "Riser" },
+                             { "trap hat loop", "DRUMS", "Hats" }, { "give me a riser", "FX", "Riser" },
                              { "make something that sounds like a grime lead", "LEAD", "Square" } };
         int hits = 0;
         for (auto& a : asks) { brain.createSound (a.q); const bool ok = currentIs (a.cat, a.word); hits += ok; if (! ok) std::cout << "    \"" << a.q << "\" -> " << p.presets.getCurrentName() << "\n"; }
@@ -1757,7 +1757,7 @@ static void testSoundEngine2 (DivinityProcessor& p)
         int missing = 0;
         for (auto& fp : createFactoryPresets())
         {
-            if (fp.category == "BASS" || fp.category == "HATS" || fp.category == "PERCS") continue;
+            if (fp.category == "BASS" || fp.category == "DRUMS") continue;
             bool wheel = false, touch = false;
             for (auto& [id, v] : fp.values) { wheel |= v.toString() == "Mod Wheel"; touch |= v.toString() == "Aftertouch"; }
             if (! (wheel && touch)) { ++missing; std::cout << "    no wheel/aftertouch: " << fp.name << "\n"; }
@@ -2211,8 +2211,8 @@ static void writeLevelTrims (DivinityProcessor& p, const juce::File& incFile)
         const bool arpPatch = p.apvts.getRawParameterValue (arpids::on)->load() > 0.5f;
         auto b = render (p, 48000, 256, 4.5, phraseFor (roleOf (list[i].category, list[i].tags), arpPatch));
         const float rms = juce::Decibels::gainToDecibels (b.getRMSLevel (0, 0, (int) (2.5 * 48000)), -120.0f);
-        const double trim = juce::jlimit (-24.0, 18.0, current[list[i].name] + (-18.0 - rms));
-        worst = std::max (worst, std::abs (-18.0f - rms));
+        const double trim = juce::jlimit (-24.0, 18.0, current[list[i].name] + (-13.0 - rms));   // 1.3.1: Serum-pack loudness (was -18)
+        worst = std::max (worst, std::abs (-13.0f - rms));
         inc << "{ \"" << list[i].name << "\", " << juce::String (trim, 1) << " },\n";
     }
     incFile.replaceWithText (inc);
