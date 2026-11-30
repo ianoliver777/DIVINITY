@@ -10,7 +10,7 @@ namespace
 {
     const juce::StringArray& browserCategories()
     {
-        static const juce::StringArray c { "ALL", "BASS", "SYNTH", "LEAD", "ARP/SEQUENCE", "HATS", "PERCS", "FX", "FAVOURITES", "USER" };
+        static const juce::StringArray c { "ALL", "BASS", "SYNTH", "LEAD", "ARP/SEQUENCE", "DRUMS", "FX", "FAVOURITES", "USER" };
         return c;
     }
 

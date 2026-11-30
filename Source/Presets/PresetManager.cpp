@@ -62,7 +62,7 @@ void PresetManager::rescan()
                 {
                     static const std::pair<const char*, const char*> legacy[] = {
                         { "REESE", "BASS" }, { "PAD", "SYNTH" }, { "TEXTURE", "FX" }, { "SEQUENCE", "ARP/SEQUENCE" },
-                        { "PERCUSSION", "PERCS" }, { "WAVE", "SYNTH" }, { "TRAP", "BASS" }, { "TECHNO", "SYNTH" },
+                        { "PERCUSSION", "DRUMS" }, { "HATS", "DRUMS" }, { "PERCS", "DRUMS" }, { "WAVE", "SYNTH" }, { "TRAP", "BASS" }, { "TECHNO", "SYNTH" },
                         { "DUBSTEP", "BASS" }, { "GARAGE", "SYNTH" }, { "DARK GARAGE", "SYNTH" }, { "DNB", "BASS" }, { "CINEMATIC", "SYNTH" } };
                     for (auto& [from, to] : legacy)
                         if (p.category.equalsIgnoreCase (from)) { if (! p.tags.containsIgnoreCase (from)) p.tags = (p.tags + " " + juce::String (from).toLowerCase()).trim(); p.category = to; break; }

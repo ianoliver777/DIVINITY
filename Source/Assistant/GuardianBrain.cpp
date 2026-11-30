@@ -352,7 +352,7 @@ GuardianBrain::Reply GuardianBrain::createSound (const juce::String& raw)
         if (c == "PAD") return juce::String ("SYNTH");
         if (c == "TEXTURE") return juce::String ("FX");
         if (c == "SEQUENCE") return juce::String ("ARP/SEQUENCE");
-        if (c == "PERCUSSION") return juce::String (words.containsIgnoreCase ("Hat") || words.containsIgnoreCase ("Shaker") ? "HATS" : "PERCS");
+        if (c == "PERCUSSION") return juce::String ("DRUMS");
         return c;
     };
     for (auto& alt : juce::StringArray::fromTokens (base->preset, ";", ""))
