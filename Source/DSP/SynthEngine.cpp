@@ -110,6 +110,7 @@ void EngineParamRefs::read (EngineSnapshot& s) const noexcept
     s.bendRange = i (global[1]); s.glideMs = f (global[2]); s.voiceMode = i (global[3]); s.masterTune = f (global[4]);
     s.v2 = i (engineMode) >= (int) EngineMode::Divine2;
     s.v3 = i (engineMode) >= (int) EngineMode::Divine3;
+    s.v4 = i (engineMode) >= (int) EngineMode::Divine4;
     s.analog = juce::jlimit (0.0f, 1.0f, f (analog));
     s.velSens = f (velSens);
     s.rndRate = f (rnd[0]); s.rndSmooth = f (rnd[1]); s.rndSync = b (rnd[2]); s.rndDiv = i (rnd[3]);
@@ -136,6 +137,8 @@ void SynthEngine::prepare (double sr, int maxBlockSize)
     sampleRate = sr;
     scratchL.assign ((size_t) juce::jmax (kControlBlock, maxBlockSize), 0.0f);
     scratchR.assign (scratchL.size(), 0.0f);
+    stackL.assign (scratchL.size(), 0.0f);
+    stackR.assign (scratchL.size(), 0.0f);
     darkNoiseCoeff = (float) (1.0 - std::exp (-kTwoPi * 400.0 / sr));
 
     const int combSize = (int) std::ceil (sr / 16.0) + 4;   // lowest comb pitch = 16 Hz
@@ -328,6 +331,10 @@ void SynthEngine::startVoice (Voice& v, int note, float velocity, bool fresh)
         }
         for (auto& f : v.svf2) for (auto& c : f) c.reset();
         for (auto& f : v.formant) for (auto& ch : f) for (auto& c : ch) c.reset();
+        v.anchorPhase.fill (0.0);
+        for (auto& a : v.anchorLp) a.reset();
+        for (auto& o : v.stackHp) for (auto& a : o) a.reset();
+        v.warmPrev.fill (0.0f); v.dcX.fill (0.0f); v.dcY.fill (0.0f);
         if (snap.v2)
         {
             for (auto& o : v.foldPrev) o.fill (0.0f);
@@ -622,6 +629,33 @@ namespace
         if (amount < 1.0e-4f) return x;
         const float g = 1.0f + amount * 3.0f;
         return dsp::fastTanh (x * g) / (0.6f + 0.4f * std::sqrt (g));
+    }
+
+    /** Divine 4.0 helpers. TPT state-variable stage (Butterworth): lp / hp outputs. */
+    inline void tpt2 (float& ic1, float& ic2, float g, float x, float& lp, float& hp) noexcept
+    {
+        constexpr float k = 1.41421356f;
+        const float a1 = 1.0f / (1.0f + g * (g + k)), a2 = g * a1, a3 = g * a2;
+        const float v3 = x - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
+        ic1 = 2.0f * v1 - ic1; ic2 = 2.0f * v2 - ic2;
+        lp = v2; hp = x - k * v1 - v2;
+    }
+    inline double logCosh (double x) noexcept { const double a = std::abs (x); return a + std::log1p (std::exp (-2.0 * a)) - 0.6931471805599453; }
+    /** Warm stage: asymmetric tanh (even + odd harmonics, like a driven tube stage), first-order ADAA so it
+        stays alias-free, normalised to unity small-signal gain. */
+    constexpr float kWarmDrive = 0.8f, kWarmBias = 0.12f;
+    inline float warmStage (float x, float& prev) noexcept
+    {
+        const double tb = std::tanh ((double) kWarmBias);
+        const double u = (double) x * kWarmDrive, up = (double) prev * kWarmDrive;
+        const double du = u - up;
+        double y;
+        if (std::abs (du) > 1.0e-5)
+            y = ((logCosh (u + kWarmBias) - tb * u) - (logCosh (up + kWarmBias) - tb * up)) / du;
+        else
+            y = std::tanh (0.5 * (u + up) + kWarmBias) - tb;
+        prev = x;
+        return (float) (y / (kWarmDrive * (1.0 - tb * tb)));
     }
 
     // fixed, slightly irregular unison spacing: breaks up the perfectly periodic beating
@@ -955,6 +989,15 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
         const float warp0 = v.rampsValid ? v.lastWarp[(size_t) o] : warpT;
         v.lastWarp[(size_t) o] = warpT;
         const bool warped = op.warp != (int) OscWarp::Off || userTable != nullptr;
+        // Divine 4.0: detuned unison voices cancel each other's fundamental (the thin-reese problem). The stack
+        // renders on its own, loses its lows, and a phase-locked anchor voice supplies them coherently.
+        const bool anchor = snap.v4 && nU > 1 && ! warped;
+        float* uL = mixL; float* uR = mixR;
+        if (anchor)
+        {
+            uL = stackL.data(); uR = stackR.data();
+            std::fill (uL, uL + n, 0.0f); std::fill (uR, uR + n, 0.0f);
+        }
 
         for (int u = 0; u < nU; ++u)
         {
@@ -978,7 +1021,7 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
 
             if (warped)
             {
-                renderWarpedUnison (v, o, u, op, ph, inc, n, invN, gL, gR, level0, levelT, pos0, posT, fold0, foldT, warp0, warpT, userTable, mixL, mixR);
+                renderWarpedUnison (v, o, u, op, ph, inc, n, invN, gL, gR, level0, levelT, pos0, posT, fold0, foldT, warp0, warpT, userTable, uL, uR);
             }
             else if (wt)
             {
@@ -1014,7 +1057,7 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
                     const float fAmt = fold0 + (foldT - fold0) * t;
                     float x = v2 ? dsp::FoldAdaa::process (a + fr * (b - a), fprev, fAmt) : fold (a + fr * (b - a), fAmt);
                     x *= level0 + (levelT - level0) * t;
-                    mixL[s] += x * gL; mixR[s] += x * gR;
+                    uL[s] += x * gL; uR[s] += x * gR;
                     ph += inc; if (ph >= 1.0) ph -= 1.0;
                 }
             }
@@ -1046,7 +1089,7 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
                         else x = look (ph);
                         x = dsp::FoldAdaa::process (x * 0.9f, fprev, fold0 + (foldT - fold0) * t);
                         x *= level0 + (levelT - level0) * t;
-                        mixL[s] += x * gL; mixR[s] += x * gR;
+                        uL[s] += x * gL; uR[s] += x * gR;
                         ph += inc; if (ph >= 1.0) ph -= 1.0;
                     }
                 }
@@ -1067,11 +1110,56 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
                         x = fold (x * 0.9f, fAmt);
                     }
                     x *= level0 + (levelT - level0) * t;
-                    mixL[s] += x * gL; mixR[s] += x * gR;
+                    uL[s] += x * gL; uR[s] += x * gR;
                     ph += inc; if (ph >= 1.0) ph -= 1.0;
                 }
             }
             v.phase[(size_t) o][(size_t) u] = ph;
+        }
+
+        if (anchor)
+        {
+            const double f0 = noteToHz (oscPitch);
+            const double inc = juce::jmin (0.49, f0 / sampleRate);
+            const float fc = (float) juce::jlimit (30.0, 400.0, f0 * 1.6);
+            const float g = (float) std::tan (juce::MathConstants<double>::pi * juce::jmin (0.45 * sampleRate, (double) fc) / sampleRate);
+            auto& lpS = v.anchorLp[(size_t) o];
+            auto& hs = v.stackHp[(size_t) o];
+            double& aph = v.anchorPhase[(size_t) o];
+            const int at = bank.getAnalogTable();
+            const bool pulse = ! wt && op.wave == (int) AnalogWave::Pulse;
+            const bool sine = ! wt && op.wave == (int) AnalogWave::Sine;
+            const int frame = op.wave == (int) AnalogWave::Triangle ? WavetableBank::kAnalogTriangle
+                            : op.wave == (int) AnalogWave::Square   ? WavetableBank::kAnalogSquare
+                                                                     : WavetableBank::kAnalogSaw;
+            const int lvl = WavetableBank::levelForIncrement (inc, 0.6);
+            const int nf = wt ? bank.framesFor (table) : 1;
+            for (int s = 0; s < n; ++s)
+            {
+                const float t = (float) s * invN;
+                float x;
+                if (wt)
+                {
+                    const float fpos = juce::jlimit (0.0f, (float) (nf - 1), (pos0 + (posT - pos0) * t) * (float) (nf - 1));
+                    const int fa = juce::jlimit (0, nf - 1, (int) fpos), fb = juce::jmin (fa + 1, nf - 1);
+                    const float xa = bank.getStoredFrame (table, fa, lvl).at (aph), xb = bank.getStoredFrame (table, fb, lvl).at (aph);
+                    x = xa + (fpos - (float) fa) * (xb - xa);
+                }
+                else if (sine) x = 0.9f * (float) std::sin (aph * kTwoPi);
+                else
+                {
+                    const auto T = bank.getStoredFrame (at, frame, lvl);
+                    if (pulse) { double p2 = aph - pw; if (p2 < 0.0) p2 += 1.0; x = 0.9f * (T.at (p2) - T.at (aph)); }
+                    else x = 0.9f * T.at (aph);
+                }
+                x *= level0 + (levelT - level0) * t;
+                float lo, hiDummy, hl, hr, lpDummy;
+                tpt2 (lpS.ic1, lpS.ic2, g, x, lo, hiDummy);
+                tpt2 (hs[0].ic1, hs[0].ic2, g, uL[s], lpDummy, hl); tpt2 (hs[1].ic1, hs[1].ic2, g, hl, lpDummy, hl);
+                tpt2 (hs[2].ic1, hs[2].ic2, g, uR[s], lpDummy, hr); tpt2 (hs[3].ic1, hs[3].ic2, g, hr, lpDummy, hr);
+                mixL[s] += hl + lo; mixR[s] += hr + lo;
+                aph += inc; if (aph >= 1.0) aph -= 1.0;
+            }
         }
     }
 
@@ -1258,6 +1346,8 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
     const bool f1On = snap.filt[0].type != 0, f2On = snap.filt[1].type != 0;
     const bool parallel = snap.routing == (int) FilterRouting::Parallel && f1On && f2On;
 
+    const float dcR = 1.0f - (float) (juce::MathConstants<double>::twoPi * 8.0 / sampleRate);
+    const float warmAmt = juce::jlimit (0.0f, 1.0f, (float) (84.0 - v.pitch) / 12.0f);
     for (int s = 0; s < n; ++s)
     {
         const float t = (float) s * invN;
@@ -1292,6 +1382,16 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
         {
             l = runFilter (1, 0, runFilter (0, 0, l, c[0]), c[1]);
             r = runFilter (1, 1, runFilter (0, 1, r, c[0]), c[1]);
+        }
+
+        if (snap.v4)
+        {
+            // Divine 4.0 warm output stage + DC blocker (the asymmetric curve adds a little DC)
+            // full warmth through the bass and mids, fading out above C5 (like an analog stage's bandwidth) so top notes stay clean
+            const float wl = warmStage (l, v.warmPrev[0]), wr = warmStage (r, v.warmPrev[1]);
+            l += warmAmt * (wl - l); r += warmAmt * (wr - r);
+            const float yl = l - v.dcX[0] + dcR * v.dcY[0]; v.dcX[0] = l; v.dcY[0] = yl; l = yl;
+            const float yr = r - v.dcX[1] + dcR * v.dcY[1]; v.dcX[1] = r; v.dcY[1] = yr; r = yr;
         }
 
         const float pl = panL0 + (panL - panL0) * t;

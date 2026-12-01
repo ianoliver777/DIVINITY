@@ -113,6 +113,11 @@ void PresetManager::applyFactoryPreset (const FactoryPreset& fp)
     setAllToDefault();
     for (const auto& [id, value] : fp.values)
     {
+        if (id == "fx_order")   // 2.2.0: a factory preset may carry its own effect order (e.g. match-EQ after the distortion)
+        {
+            apvts.state.setProperty (fxOrderProperty, sanitiseFxOrder (juce::StringArray::fromTokens (value.toString(), ",", "")).joinIntoString (","), nullptr);
+            continue;
+        }
         if (value.isString())
         {
             if (auto* c = dynamic_cast<juce::AudioParameterChoice*> (apvts.getParameter (id)))

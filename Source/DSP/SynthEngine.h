@@ -35,6 +35,7 @@ struct EngineSnapshot
     float glideMs = 0, masterTune = 0;
     bool v2 = true;          // Divine 2.0 engine (false = Classic 1.0, bit-compatible with v0.5)
     bool v3 = true;          // Divine 3.0: wide unison range, gentler filter drive (v2 stays exactly as it was)
+    bool v4 = true;          // Divine 4.0: unison low-end anchor + warm analog voice output stage
     float analog = 0.3f;     // organic drift amount (v2)
 
     // 0.7.0
@@ -166,6 +167,13 @@ private:
         std::array<float, kNumOscs> lastWarp {};
         std::array<std::array<float, kMaxUnison>, kNumOscs> warpDc {};           // running DC of a warped oscillator
         std::array<std::array<bool, kMaxUnison>, kNumOscs> warpDcValid {};
+
+        // ---- Divine 4.0 ----
+        struct Tpt2 { float ic1 = 0.0f, ic2 = 0.0f; void reset() noexcept { ic1 = ic2 = 0.0f; } };
+        std::array<double, kNumOscs> anchorPhase {};                             // phase-locked low-end anchor per oscillator
+        std::array<Tpt2, kNumOscs> anchorLp {};                                  // anchor low-pass
+        std::array<std::array<Tpt2, 4>, kNumOscs> stackHp {};                    // unison stack high-pass, 4th order (L1 L2 R1 R2)
+        std::array<float, 2> warmPrev {}, dcX {}, dcY {};                        // warm output stage (ADAA memory, DC blocker)
     };
 
     void handleMidi (const juce::MidiMessage& m);
@@ -225,6 +233,7 @@ private:
     double samplesElapsed = 0.0;
 
     std::vector<float> scratchL, scratchR;
+    std::vector<float> stackL, stackR;   // Divine 4.0: unison stack before the low-end split
     float darkNoiseCoeff = 0.05f;
 };
 

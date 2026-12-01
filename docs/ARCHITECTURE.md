@@ -117,6 +117,13 @@ Granular engine → Sample engine → Spectral engine (STFT, latency reported) �
 ### Guardian Angel (v0.3.0)
 - Fully offline. Answers questions from a knowledge base + every parameter's help text; builds sounds from plain-English descriptions (type + vibe words → factory base + SOUL/macro/mod adjustments); suggests one idea at a time with one-click DO IT; musically-safe randomiser (all outputs tested audible, finite and under the ceiling); explain mode (click any control); "make it brighter / wider / grittier..." tweaks. Every change is undoable.
 
+### v2.2.0 (Divine 4.0 engine)
+- `engine_mode` gains "Divine 4.0" (default index 3; `snap.v4`). Unison low-end anchor: for an un-warped oscillator with unison > 1 the stack renders into `stackL/R`, is high-passed (4th-order Butterworth TPT, fc = 1.6 x f0, 30-400 Hz) and a phase-locked, un-detuned anchor voice of the same waveform / frame is low-passed (2nd-order) at the same fc and added centred. Measured on 9-voice C1 saws: sub swing +-7 dB -> +-1 dB at detune 0.3, sub +1.5..2.7 dB.
+- Warm output stage per voice after the filters: asymmetric tanh (drive 0.8, bias 0.12) with first-order ADAA, unity small-signal gain, 8 Hz DC blocker, blended out from C5 to C6 (keeps the C7 alias tests). Sine at 110 Hz: H2 -29 dB.
+- Match-EQ pass (eqmatch.py, like Pro-Q EQ Match): up to three corrective bells on EQ bands 6-8, iterated against the bounce, never boosting where the sound has no energy. Factory presets may now carry `fx_order` (applied by PresetManager::applyFactoryPreset); the matched bank moves the EQ after the distortion section so the correction sticks. Shipped presets measure 1.0-2.4 dB mean octave-band error vs the bounces (2.1.1: 3-9 dB). Reese Stab Bright / Motion dropped (near-duplicates of the original); 54 factory presets.
+- `--renderpreset <name> <out.wav> <note> [secs] [hold] [vel]` renders a shipped factory preset.
+- Matcher: 1/3-octave features from 25 Hz (was 40: the C1 fundamental was invisible), bands under 250 Hz weighted x2, low-shelf + mid-bell EQ in the search space, mono-bass crossover 80 Hz.
+
 ### v2.1.1 (subtle stereo + movement)
 - gen_bank polish pass on every matched-bank preset: LFO 3 (0.13 Hz sine) -> Osc A Detune 0.06 via mod slot 7, LFO 4 (0.21 Hz tri) -> Filter 1 Cutoff 0.04 via slot 8, dimension chorus (rate 0.18, depth 0.28, mix 0.16) when off, stereo width x1.1 + 0.08 (Mono-tagged floor 0.6), osc A width +0.12, mono bass crossover 150 -> 80 Hz. Side/mid at C1 now -7 dB on dirty/basic (refs -7/-8), -5..-11 dB on the rest.
 
