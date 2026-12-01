@@ -40,6 +40,9 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.2.1
+- Wider factory sounds: only the true sub (under 50 Hz) stays mono now, so the low-end growl is as wide as barnacle boi's bounces.
+
 NEW IN 2.2.0
 - New Divine 4.0 engine (default): fat, solid low end on every unison sound (the stack's lows stay phase-locked instead of cancelling) and a warm analog output stage on every voice.
 - Every factory sound re-matched to barnacle boi's bounces on the new engine, with the matcher now hearing the full sub, plus an EQ-match pass: shipped presets sit within ~1-2 dB of the bounces across the spectrum.

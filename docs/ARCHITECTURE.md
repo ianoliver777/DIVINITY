@@ -117,6 +117,9 @@ Granular engine → Sample engine → Spectral engine (STFT, latency reported) �
 ### Guardian Angel (v0.3.0)
 - Fully offline. Answers questions from a knowledge base + every parameter's help text; builds sounds from plain-English descriptions (type + vibe words → factory base + SOUL/macro/mod adjustments); suggests one idea at a time with one-click DO IT; musically-safe randomiser (all outputs tested audible, finite and under the ceiling); explain mode (click any control); "make it brighter / wider / grittier..." tweaks. Every change is undoable.
 
+### v2.2.1 (low-end width)
+- Matched bank: mono-bass crossover 80 -> 50 Hz. With the Divine 4.0 anchor already keeping the fundamental mono, the 80 Hz crossover folded the 2nd-4th harmonics of C1 reeses to mono (side 60-150 Hz ~-17 dB vs ~-1 dB in the bounces). Now within 1-4 dB of the bounces from 60 Hz up; tone unchanged.
+
 ### v2.2.0 (Divine 4.0 engine)
 - `engine_mode` gains "Divine 4.0" (default index 3; `snap.v4`). Unison low-end anchor: for an un-warped oscillator with unison > 1 the stack renders into `stackL/R`, is high-passed (4th-order Butterworth TPT, fc = 1.6 x f0, 30-400 Hz) and a phase-locked, un-detuned anchor voice of the same waveform / frame is low-passed (2nd-order) at the same fc and added centred. Measured on 9-voice C1 saws: sub swing +-7 dB -> +-1 dB at detune 0.3, sub +1.5..2.7 dB.
 - Warm output stage per voice after the filters: asymmetric tanh (drive 0.8, bias 0.12) with first-order ADAA, unity small-signal gain, 8 Hz DC blocker, blended out from C5 to C6 (keeps the C7 alias tests). Sine at 110 Hz: H2 -29 dB.
