@@ -399,6 +399,11 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list)
         for (auto& [id, v] : fp.values)
         {
+            if (id == "fx_order")
+            {
+                if (sanitiseFxOrder (juce::StringArray::fromTokens (v.toString(), ",", "")).joinIntoString (",") != v.toString()) { ++bad; std::cout << "  bad fx_order in " << fp.name << "\n"; }
+                continue;
+            }
             auto* prm = p.apvts.getParameter (id);
             if (prm == nullptr) { ++bad; std::cout << "  unknown id " << id << " in " << fp.name << "\n"; continue; }
             if (v.isString())
@@ -413,10 +418,10 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 20 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
+    const std::pair<const char*, int> want[] = { { "BASS", 18 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
     bool counts = perCat.size() == 5;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 56 && counts, "56 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
+    CHECK (list.size() == 54 && counts, "54 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
@@ -899,13 +904,28 @@ static void testFxRack (DivinityProcessor& p)
     // recall: preset XML, and factory presets reset to the default order
     PresetInfo info; info.name = "order test";
     auto xml = p.presets.createPresetXml (info);
-    p.presets.loadPreset (0);
+    int plainIdx = -1, orderedIdx = -1;   // 2.2.0: matched presets may carry their own order (match-EQ after the distortion)
+    {
+        const auto fl = createFactoryPresets();
+        for (int i = 0; i < (int) fl.size(); ++i)
+        {
+            bool has = false;
+            for (auto& [id, v] : fl[(size_t) i].values) if (id == "fx_order") has = true;
+            if (has && orderedIdx < 0) orderedIdx = i;
+            if (! has && plainIdx < 0) plainIdx = i;
+        }
+        auto listIndex = [&p] (int factoryIdx) { const auto& ps = p.presets.getPresets(); for (int k = 0; k < ps.size(); ++k) if (ps[k].isFactory && ps[k].factoryIndex == factoryIdx) return k; return -1; };
+        plainIdx = listIndex (plainIdx); orderedIdx = listIndex (orderedIdx);
+    }
+    p.presets.loadPreset (orderedIdx);
+    CHECK (orderedIdx >= 0 && p.getFxOrder() != defaultFxOrder(), "a factory preset with its own effect order loads it");
+    p.presets.loadPreset (plainIdx);
     CHECK (p.getFxOrder() == defaultFxOrder(), "factory preset loads the default order");
     p.presets.applyPresetXml (*xml);
     CHECK (p.getFxOrder() == order, "chain order restored from a preset file");
 
     // order change is undoable and marks the preset modified
-    p.presets.loadPreset (0);
+    p.presets.loadPreset (plainIdx);
     p.undo.beginNewTransaction();
     auto moved = defaultFxOrder(); moved.move (0, 5);
     p.setFxOrder (moved);
@@ -1661,9 +1681,9 @@ static void testSoundEngine2 (DivinityProcessor& p)
 
     {
         auto freshOwner = std::make_unique<DivinityProcessor>(); auto& fresh = *freshOwner;
-        CHECK (engineMode (fresh) == (int) EngineMode::Divine3, "new instances start on the Divine 3.0 engine");
+        CHECK (engineMode (fresh) == (int) EngineMode::Divine4, "new instances start on the Divine 4.0 engine");
         fresh.presets.loadPreset (5);
-        CHECK (engineMode (fresh) == (int) EngineMode::Divine3, "factory presets load on the Divine 3.0 engine");
+        CHECK (engineMode (fresh) == (int) EngineMode::Divine4, "factory presets load on the Divine 4.0 engine");
     }
 
     // a session saved before 2.0 (no engine_mode) must come back on the Classic engine
@@ -1676,7 +1696,7 @@ static void testSoundEngine2 (DivinityProcessor& p)
         for (auto* e : params->getChildIterator()) if (e->getStringAttribute ("id") == ids::engineMode) em = e;
         CHECK (em != nullptr, "engine mode is saved with the session");
         auto sameOwner = std::make_unique<DivinityProcessor>(); auto& same = *sameOwner; same.setStateInformation (state.getData(), (int) state.getSize());
-        CHECK (engineMode (same) == (int) EngineMode::Divine3, "a saved session restores on the engine it was made with");
+        CHECK (engineMode (same) == (int) EngineMode::Divine4, "a saved session restores on the engine it was made with");
         if (em != nullptr) params->removeChildElement (em, true);
         juce::MemoryBlock old; juce::AudioProcessor::copyXmlToBinary (*xml, old);
         auto rOwner = std::make_unique<DivinityProcessor>(); auto& r = *rOwner; r.setStateInformation (old.getData(), (int) old.getSize());
@@ -2254,6 +2274,7 @@ int main (int argc, char** argv)
         for (auto& l : lines)
         {
             const auto id = l.upToFirstOccurrenceOf (" ", false, false).trim(), v = l.fromFirstOccurrenceOf (" ", false, false).trim();
+            if (id == "fx_order") { p.setFxOrder (juce::StringArray::fromTokens (v, ",", ""), false); continue; }
             if (id.isEmpty() || p.apvts.getParameter (id) == nullptr) { if (id.isNotEmpty()) std::cout << "unknown param " << id << "\n"; continue; }
             if (v.containsOnly ("-+.0123456789eE")) setP (p, id, v.getFloatValue()); else setChoice (p, id, v);
         }
@@ -2261,6 +2282,24 @@ int main (int argc, char** argv)
         render (p, 48000, 256, 0.3, {});
         const double hold = argc > 7 ? juce::String (argv[7]).getDoubleValue() : secs - 0.2;
         const float vel = argc > 8 ? juce::String (argv[8]).getFloatValue() : 0.9f;
+        auto b = render (p, 48000, 256, secs, { { 0.0, hold, juce::String (argv[5]).getIntValue(), vel } });
+        const juce::File out { juce::String (argv[4]) }; out.deleteFile();
+        juce::WavAudioFormat fmt;
+        std::unique_ptr<juce::AudioFormatWriter> w (fmt.createWriterFor (new juce::FileOutputStream (out), 48000, 2, 24, {}, 0));
+        w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples());
+        return 0;
+    }
+    if (argc > 5 && juce::String (argv[2]) == "--renderpreset")
+    {
+        // <out> --renderpreset <factory preset name> <out.wav> <note> [seconds] [hold] [velocity]: renders the shipped preset
+        auto pp = std::make_unique<DivinityProcessor>(); auto& p = *pp;
+        int idx = -1; const auto& ps = p.presets.getPresets();
+        for (int k = 0; k < ps.size(); ++k) if (ps[k].isFactory && ps[k].name == juce::String (argv[3])) { idx = k; break; }
+        if (idx < 0 || ! p.presets.loadPreset (idx)) { std::cout << "no factory preset " << argv[3] << "\n"; return 1; }
+        const double secs = argc > 6 ? juce::String (argv[6]).getDoubleValue() : 6.0;
+        render (p, 48000, 256, 0.3, {});
+        const double hold = argc > 7 ? juce::String (argv[7]).getDoubleValue() : secs - 0.2;
+        const float vel = argc > 8 ? juce::String (argv[8]).getFloatValue() : 1.0f;
         auto b = render (p, 48000, 256, secs, { { 0.0, hold, juce::String (argv[5]).getIntValue(), vel } });
         const juce::File out { juce::String (argv[4]) }; out.deleteFile();
         juce::WavAudioFormat fmt;
