@@ -40,6 +40,10 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.2.2
+- New SPREAD knob on the Stereo module: real width from the centre, like a stereo imager. Mono-safe (the mono sum does not change) and it never touches the bass.
+- All factory reeses and synths are much wider now (the top end especially), while still hitting solid in mono.
+
 NEW IN 2.2.1
 - Wider factory sounds: only the true sub (under 50 Hz) stays mono now, so the low-end growl is as wide as barnacle boi's bounces.
 
