@@ -109,7 +109,9 @@ juce::StringArray samplerSampleNames()
     return { "Hat Closed", "Hat Open", "Hat Metal", "Clap", "Snap", "Rim", "Shaker", "Perc Tick", "Kick Thump",
              "Sub Drop", "Impact Boom", "Reverse Swell", "Noise Riser", "Vinyl Crackle", "Tape Hiss", "Rain",
              "Wind", "Air Breath", "Choir Ahh", "Vox Chop Oh", "Vox Chop Ee", "Glass Hit", "Bell Strike",
-             "Metal Hit", "Pluck Body", "Music Box", "User Sample" };
+             "Metal Hit", "Pluck Body", "Music Box",
+             "Crash", "Ride", "Ride Bell", "Tom", "Snare", "Snare Trap", "Kick Punch", "Hat Tight", "Cymbal Swell",   // 2.4.0
+             "User Sample" };
 }
 
 juce::StringArray subModeNames()

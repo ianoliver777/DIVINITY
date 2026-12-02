@@ -73,8 +73,9 @@ static void addBBBank (std::vector<Spec>& out)
             .choice ("eq_b8_type", "Bell")
             .set ("eq_b8_freq", 100.0)
             .set ("eq_b8_gain", -9.325209381164694)
-            .set ("eq_b8_q", 1.2);
-      add ("BASS", "BB REESE PUNCH", "Signature Barnacle Boi Reese 808 Punch Wave Trap", "barnacle boi's 808-style reese, built from his Serum preset", p); }
+            .set ("eq_b8_q", 1.2)
+            .set ("glide", 112.0);
+      add ("BASS", "Knuckle Reese", "Signature Barnacle Boi Reese Punch Trap Wave", "barnacle boi's punchy 808-style reese, built from his Serum preset", p); }
     { Patch p; p.choice ("engine_mode", "Divine 5.0")
             .choice ("voice_mode", "Mono")
             .set ("vel_sens", 0.0)
@@ -150,8 +151,9 @@ static void addBBBank (std::vector<Spec>& out)
             .set ("eq_b8_q", 1.2)
             .set ("eq_b6_on", 1.0)
             .set ("eq_b7_on", 1.0)
-            .set ("eq_b8_on", 1.0);
-      add ("BASS", "BB BASIC REESE", "Signature Barnacle Boi Reese Wide Wave Garage", "barnacle boi's basic reese, built from his Serum preset", p); }
+            .set ("eq_b8_on", 1.0)
+            .set ("glide", 80.0);
+      add ("BASS", "Velvet Reese", "Signature Barnacle Boi Reese Wide Wave Garage", "barnacle boi's wide, classic reese, built from his Serum preset", p); }
     { Patch p; p.choice ("engine_mode", "Divine 5.0")
             .choice ("voice_mode", "Mono")
             .set ("vel_sens", 0.0)
@@ -257,8 +259,9 @@ static void addBBBank (std::vector<Spec>& out)
             .choice ("eq_b8_type", "Bell")
             .set ("eq_b8_freq", 200.0)
             .set ("eq_b8_gain", 9.0)
-            .set ("eq_b8_q", 1.2);
-      add ("BASS", "BB LORNINGTON", "Signature Barnacle Boi Reese Layer Dark Wave Cinematic", "barnacle boi's Lorn-style layer, built from his Serum preset", p); }
+            .set ("eq_b8_q", 1.2)
+            .set ("glide", 92.0);
+      add ("BASS", "Black Lantern", "Signature Barnacle Boi Reese Layer Witch House Wave", "barnacle boi's dark, dirty layered reese, built from his Serum preset", p); }
     { Patch p; p.choice ("engine_mode", "Divine 5.0")
             .choice ("voice_mode", "Mono")
             .set ("vel_sens", 0.0)
@@ -332,8 +335,9 @@ static void addBBBank (std::vector<Spec>& out)
             .set ("eq_b8_gain", -1.6196411456533408)
             .set ("eq_b8_q", 1.2)
             .set ("eq_b6_on", 1.0)
-            .set ("eq_b7_on", 1.0);
-      add ("BASS", "BB MIDRANGE REESE", "Signature Barnacle Boi Reese Midrange Garage Dubstep", "barnacle boi's midrange reese, built from his Serum preset", p); }
+            .set ("eq_b7_on", 1.0)
+            .set ("glide", 84.0);
+      add ("BASS", "Throat Reese", "Signature Barnacle Boi Reese Midrange Garage Trap", "barnacle boi's growling midrange reese, built from his Serum preset", p); }
     { Patch p; p.choice ("engine_mode", "Divine 5.0")
             .choice ("voice_mode", "Mono")
             .set ("vel_sens", 0.0)
@@ -416,8 +420,9 @@ static void addBBBank (std::vector<Spec>& out)
             .choice ("eq_b8_type", "Bell")
             .set ("eq_b8_freq", 158.74010519681994)
             .set ("eq_b8_gain", 9.0)
-            .set ("eq_b8_q", 1.2);
-      add ("BASS", "BB SMOOTH REESE", "Signature Barnacle Boi Reese Smooth Wave Garage", "barnacle boi's smooth reese, built from his Serum preset", p); }
+            .set ("eq_b8_q", 1.2)
+            .set ("glide", 218.0);
+      add ("BASS", "Silk Reese", "Signature Barnacle Boi Reese Smooth Wave Garage", "barnacle boi's smooth, sliding reese, built from his Serum preset", p); }
     { Patch p; p.choice ("engine_mode", "Divine 5.0")
             .choice ("voice_mode", "Mono")
             .set ("vel_sens", 0.0)
@@ -498,6 +503,7 @@ static void addBBBank (std::vector<Spec>& out)
             .choice ("eq_b7_type", "Bell")
             .set ("eq_b7_freq", 25.0)
             .set ("eq_b7_gain", -15.0)
-            .set ("eq_b7_q", 1.2);
-      add ("BASS", "BB TIGHT REESE", "Signature Barnacle Boi Reese Tight Garage DnB", "barnacle boi's tight reese, built from his Serum preset", p); }
+            .set ("eq_b7_q", 1.2)
+            .set ("glide", 125.0);
+      add ("BASS", "Clenched Reese", "Signature Barnacle Boi Reese Tight Garage Trap", "barnacle boi's tight, focused reese, built from his Serum preset", p); }
 }

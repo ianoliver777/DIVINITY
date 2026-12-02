@@ -364,6 +364,82 @@ namespace
         return s;
     }
 
+    //--------------------------------------------------------------------------
+    // 2.4.0 kit: cymbals, toms, snares, a punchy trap kick, a tight hat and a reverse cymbal
+    /** Inharmonic metal: 6 detuned square partials (the classic 808/909 cymbal bank) + noise, band-limited. */
+    std::unique_ptr<SampleData> cymbal (const char* name, double secs, double decay, double bright, double ping, double base, juce::int64 seed, bool reverse = false)
+    {
+        auto s = make (name, secs);
+        s->right.assign (s->left.size(), 0.0f);
+        Gen g (seed);
+        static const double ratios[6] = { 1.0, 1.342, 1.2312, 1.6532, 1.9523, 2.1523 };
+        double ph[6] {}, ph2[6] {};
+        Biq hpL, hpR, bpL, bpR; hpL.set (1, 3200.0 + 2500.0 * bright, 0.7); hpR.set (1, 3300.0 + 2500.0 * bright, 0.7);
+        bpL.set (2, base * 9.0, 0.6); bpR.set (2, base * 9.3, 0.6);
+        const int n = s->length();
+        for (int i = 0; i < n; ++i)
+        {
+            const double t = (reverse ? (n - 1 - i) : i) / kRate;
+            float m1 = 0, m2 = 0;
+            for (int k = 0; k < 6; ++k)
+            {
+                ph[k] += base * ratios[k] / kRate; ph[k] -= std::floor (ph[k]); m1 += ph[k] < 0.5 ? 1.0f : -1.0f;
+                ph2[k] += base * ratios[k] * 1.0037 / kRate; ph2[k] -= std::floor (ph2[k]); m2 += ph2[k] < 0.5 ? 1.0f : -1.0f;
+            }
+            const float body = (float) std::exp (-t / decay), burst = (float) std::exp (-t / 0.04);
+            const float pingEnv = (float) (ping * std::exp (-t / (decay * 0.6)));
+            const float nL = g.noise(), nR = g.noise();
+            float l = (m1 / 6.0f) * (0.55f + pingEnv) + nL * (0.45f + 0.8f * burst);
+            float r = (m2 / 6.0f) * (0.55f + pingEnv) + nR * (0.45f + 0.8f * burst);
+            l = hpL.tick (l + 0.4f * bpL.tick (l)); r = hpR.tick (r + 0.4f * bpR.tick (r));
+            const float att = t < 0.002 ? (float) (t / 0.002) : 1.0f;
+            s->left[(size_t) i] = l * body * att; s->right[(size_t) i] = r * body * att;
+        }
+        normalise (*s);
+        return s;
+    }
+
+    /** Tom: a sine body gliding down a few semitones, a skin click and a little noise. Tuned to C3 (keytracked fills). */
+    std::unique_ptr<SampleData> tom()
+    {
+        auto s = make ("Tom", 1.2);
+        Gen g (71);
+        Biq bp; bp.set (2, 900.0, 0.8);
+        double ph = 0;
+        for (int i = 0; i < s->length(); ++i)
+        {
+            const double t = i / kRate;
+            const double f = 130.81 * (1.0 + 0.45 * std::exp (-t / 0.05));
+            ph += f / kRate;
+            float x = (float) std::tanh (1.6 * std::sin (kTwoPi * ph)) * expDecay (t, 0.32);
+            x += bp.tick (g.noise()) * expDecay (t, 0.03) * 0.5f + g.noise() * expDecay (t, 0.002) * 0.4f;
+            s->left[(size_t) i] = x;
+        }
+        normalise (*s);
+        return s;
+    }
+
+    /** Snare: tuned body (two modes) + band-passed noise; `tight` shortens and brightens it for trap. */
+    std::unique_ptr<SampleData> snare (const char* name, double bodyHz, double noiseDecay, double bodyDecay, double tone, juce::int64 seed)
+    {
+        auto s = make (name, noiseDecay * 6.0 + 0.1);
+        Gen g (seed);
+        Biq bp, hp; bp.set (2, 3800.0 + 2500.0 * tone, 0.7); hp.set (1, 900.0, 0.7);
+        double p1 = 0, p2 = 0;
+        for (int i = 0; i < s->length(); ++i)
+        {
+            const double t = i / kRate;
+            const double drop = 1.0 + 0.35 * std::exp (-t / 0.012);
+            p1 += bodyHz * drop / kRate; p2 += bodyHz * 1.62 * drop / kRate;
+            const float body = (float) (0.8 * std::sin (kTwoPi * p1) + 0.4 * std::sin (kTwoPi * p2)) * expDecay (t, bodyDecay);
+            const float nz = hp.tick (bp.tick (g.noise()) * 1.6f + g.noise() * 0.25f) * expDecay (t, noiseDecay);
+            const float click = g.noise() * expDecay (t, 0.0015) * 0.6f;
+            s->left[(size_t) i] = (float) std::tanh (1.3 * (body * 0.9f + nz * 1.1f + click));
+        }
+        normalise (*s);
+        return s;
+    }
+
     std::unique_ptr<SampleData> pluck()
     {
         auto s = make ("Pluck Body", 2.0);
@@ -416,8 +492,18 @@ FactorySamples::FactorySamples()
     samples.push_back (metalHit());
     samples.push_back (pluck());
     samples.push_back (partials ("Music Box", { { 1.0, 1.5 }, { 4.0, 0.4 }, { 9.8, 0.12 } }, 2.0, 523.25));
+    // 2.4.0 kit (inserted before "User Sample"; a session's user sample re-points itself on load)
+    samples.push_back (cymbal ("Crash", 4.0, 1.4, 0.8, 0.15, 410.0, 81));
+    samples.push_back (cymbal ("Ride", 4.0, 1.8, 0.5, 0.9, 560.0, 82));
+    samples.push_back (partials ("Ride Bell", { { 1.0, 1.8 }, { 1.48, 1.2 }, { 2.1, 0.9 }, { 2.74, 0.7 }, { 3.9, 0.4 }, { 5.2, 0.25 } }, 2.2, 740.0));
+    samples.push_back (tom());
+    samples.push_back (snare ("Snare", 185.0, 0.16, 0.09, 0.3, 83));
+    samples.push_back (snare ("Snare Trap", 220.0, 0.10, 0.05, 0.9, 84));
+    samples.push_back (pitchDrop ("Kick Punch", 0.6, 230.0, 52.0, 0.022, 0.2, 0.5));
+    samples.push_back (hat ("Hat Tight", 0.018, 0.65, 85));
+    samples.push_back (cymbal ("Cymbal Swell", 3.0, 1.2, 0.7, 0.1, 430.0, 86, true));
     for (auto& s : samples)
-        s->rootNote = (s->name == "Glass Hit" || s->name == "Music Box") ? 72 : 60;
+        s->rootNote = (s->name == "Glass Hit" || s->name == "Music Box") ? 72 : s->name == "Tom" ? 48 : 60;
     jassert ((int) samples.size() == samplerSampleNames().size() - 1);
 }
 

@@ -168,6 +168,7 @@ namespace
     #include "FactoryPresetsV13Bank.inc"
     #include "FactoryPresetsV20Matched.inc"
     #include "FactoryPresetsV23BB.inc"
+    #include "FactoryPresetsV24.inc"
     #include "FactoryPresetsV20Extras.inc"
 
     //==========================================================================
@@ -216,9 +217,11 @@ void addLibraryV7 (std::vector<FactoryPreset>& list)
     juce::ignoreUnused (used);
     // 2.0: the bank is rebuilt from Ian's own reference sounds (matched) + sounds of the same vibe,
     // plus extended DRUMS and FX. Every earlier factory preset is retired.
-    addBBBank (specs);       // 2.3.0: barnacle boi's Serum presets, first in BASS
+    // 2.4.0: 21 per category across BASS, LEAD, SYNTH, ARP/SEQ, PAD, DRUMS, PERCUSSION, FX. Kept: barnacle boi's six
+    // Serum conversions (renamed), his dirty reese and the three saw leads; everything else is retired.
+    addBBBank (specs);
     addMatchedBank (specs);
-    addDrumsAndFx (specs);
+    addV24Bank (specs);
     for (auto& s : specs) list.push_back (toFactoryPreset (s, levelTrim (s.name)));
 }
 

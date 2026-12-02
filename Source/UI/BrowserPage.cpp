@@ -10,7 +10,7 @@ namespace
 {
     const juce::StringArray& browserCategories()
     {
-        static const juce::StringArray c { "ALL", "BASS", "LEAD", "SYNTH", "DRUMS", "FX", "FAVOURITES", "USER" };
+        static const juce::StringArray c { "ALL", "BASS", "LEAD", "SYNTH", "ARP/SEQ", "PAD", "DRUMS", "PERCUSSION", "FX", "FAVOURITES", "USER" };
         return c;
     }
 
@@ -74,7 +74,7 @@ namespace
             search.onTextChange = [this] { refresh(); };
             addAndMakeVisible (search);
             // 1.3: one-click style tags (they filter on the presets' searchable tags)
-            for (auto* t : { "WAVE", "GARAGE", "WITCH HOUSE", "TRAP", "DUBSTEP", "DNB", "TECHNO", "CINEMATIC" })
+            for (auto* t : { "WAVE", "WITCH HOUSE", "TRAP", "TRANCE", "GARAGE", "AMBIENT" })
             {
                 auto* b = tagButtons.add (new juce::TextButton (t));
                 b->setClickingTogglesState (true);
