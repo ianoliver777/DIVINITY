@@ -401,7 +401,8 @@ static void testFactoryPresets (DivinityProcessor& p)
         {
             if (id == "fx_order")
             {
-                if (sanitiseFxOrder (juce::StringArray::fromTokens (v.toString(), ",", "")).joinIntoString (",") != v.toString()) { ++bad; std::cout << "  bad fx_order in " << fp.name << "\n"; }
+                for (auto& k : juce::StringArray::fromTokens (v.toString(), ",", ""))   // modules added later are appended automatically
+                    if (fxIndexForKey (k) < 0) { ++bad; std::cout << "  bad fx_order in " << fp.name << "\n"; }
                 continue;
             }
             auto* prm = p.apvts.getParameter (id);
@@ -418,10 +419,10 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 18 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
+    const std::pair<const char*, int> want[] = { { "BASS", 24 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
     bool counts = perCat.size() == 5;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 54 && counts, "54 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
+    CHECK (list.size() == 60 && counts, "60 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
@@ -847,7 +848,7 @@ static void testFxRack (DivinityProcessor& p)
 {
     std::cout << "\n== FX rack: every module, ordering, recall, bypass\n";
     const auto& cat = fxCatalog();
-    CHECK (cat.size() == 16, "16 rack effects (" << (int) cat.size() << ")");
+    CHECK (cat.size() == 17, "17 rack effects (" << (int) cat.size() << ")");
     CHECK (defaultFxOrder().size() == (int) cat.size(), "default order covers every effect");
 
     const std::vector<Note> chord { { 0.0, 0.9, 48, 0.9f }, { 0.05, 0.85, 55, 0.8f }, { 0.1, 0.8, 64, 0.8f } };
@@ -1681,9 +1682,9 @@ static void testSoundEngine2 (DivinityProcessor& p)
 
     {
         auto freshOwner = std::make_unique<DivinityProcessor>(); auto& fresh = *freshOwner;
-        CHECK (engineMode (fresh) == (int) EngineMode::Divine4, "new instances start on the Divine 4.0 engine");
+        CHECK (engineMode (fresh) == (int) EngineMode::Divine5, "new instances start on the Divine 5.0 engine");
         fresh.presets.loadPreset (5);
-        CHECK (engineMode (fresh) == (int) EngineMode::Divine4, "factory presets load on the Divine 4.0 engine");
+        CHECK (engineMode (fresh) == (int) EngineMode::Divine5, "factory presets load on the Divine 5.0 engine");
     }
 
     // a session saved before 2.0 (no engine_mode) must come back on the Classic engine
@@ -1696,7 +1697,7 @@ static void testSoundEngine2 (DivinityProcessor& p)
         for (auto* e : params->getChildIterator()) if (e->getStringAttribute ("id") == ids::engineMode) em = e;
         CHECK (em != nullptr, "engine mode is saved with the session");
         auto sameOwner = std::make_unique<DivinityProcessor>(); auto& same = *sameOwner; same.setStateInformation (state.getData(), (int) state.getSize());
-        CHECK (engineMode (same) == (int) EngineMode::Divine4, "a saved session restores on the engine it was made with");
+        CHECK (engineMode (same) == (int) EngineMode::Divine5, "a saved session restores on the engine it was made with");
         if (em != nullptr) params->removeChildElement (em, true);
         juce::MemoryBlock old; juce::AudioProcessor::copyXmlToBinary (*xml, old);
         auto rOwner = std::make_unique<DivinityProcessor>(); auto& r = *rOwner; r.setStateInformation (old.getData(), (int) old.getSize());

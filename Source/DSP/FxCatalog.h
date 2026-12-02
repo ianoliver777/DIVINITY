@@ -66,6 +66,9 @@ namespace fxids
     inline const juce::String stereoOn = "stereo_on", stereoWidth = "stereo_width", stereoPan = "stereo_pan",
                               stereoMonoBass = "stereo_monobass", stereoMonoFreq = "stereo_monofreq", stereoGain = "stereo_gain",
                               stereoSpread = "stereo_spread";   // 2.2.2
+    // 2.3.0: Hyper / Dimension (unison-style thickener + stereo dimension, like Serum's)
+    inline const juce::String hyperOn = "hyper_on", hyperRate = "hyper_rate", hyperDetune = "hyper_detune", hyperVoices = "hyper_voices",
+                              hyperMix = "hyper_mix", dimSize = "dim_size", dimMix = "dim_mix";
 }
 
 } // namespace divinity
