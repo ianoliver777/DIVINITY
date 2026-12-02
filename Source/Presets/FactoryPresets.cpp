@@ -77,7 +77,7 @@ static void applyWarmth (FactoryPreset& p)
     if (num (fxids::eqOn, 0) < 0.5)
         p.set (fxids::eqOn, 1).set (fxids::eqLowFreq, 140.0).set (fxids::eqLowGain, low ? 1.5 : 2.5)
          .set (fxids::eqMidFreq, 800.0).set (fxids::eqMidGain, 0.0).set (fxids::eqHighFreq, 7000.0).set (fxids::eqHighGain, -2.5);
-    const bool melodic = (c == "LEAD" || c == "SYNTH" || c == "PAD" || c == "TEXTURE" || c == "SEQUENCE" || c == "ARP/SEQUENCE") && ! low;
+    const bool melodic = (c == "LEAD" || c == "SYNTH" || c == "PAD" || c == "TEXTURE" || c == "SEQUENCE" || c == "ARP/SEQUENCE" || c == "ARP/SEQ") && ! low;
     if (melodic && num (ids::choOn, 0) < 0.5) p.set (ids::choOn, 1).set (ids::choRate, 0.25).set (ids::choDepth, 0.3).set (ids::choMix, 0.18);
 }
 
@@ -90,7 +90,7 @@ static void finishFactoryPreset (FactoryPreset& p)
         { "PAD", 1, "Bloom" }, { "TEXTURE", 1, "Abyss" }, { "SEQUENCE", 0, "Bloom" }, { "PERCUSSION", 2, "Collapse" }, { "FX", 3, "Abyss" },
         { "WAVE", 1, "Bloom" }, { "TRAP", 2, "Collapse" }, { "TECHNO", 0, "Ascension" }, { "DUBSTEP", 2, "Shatter" },
         { "GARAGE", 4, "Bloom" }, { "DARK GARAGE", 1, "Abyss" }, { "DNB", 2, "Shatter" }, { "CINEMATIC", 3, "Abyss" },
-        { "ARP/SEQUENCE", 0, "Bloom" }, { "HATS", 2, "Collapse" }, { "PERCS", 2, "Collapse" }, { "DRUMS", 2, "Collapse" } };
+        { "ARP/SEQUENCE", 0, "Bloom" }, { "ARP/SEQ", 0, "Bloom" }, { "HATS", 2, "Collapse" }, { "PERCS", 2, "Collapse" }, { "DRUMS", 2, "Collapse" } };
     for (auto& st : styles)
         if (p.category == st.cat)
         {

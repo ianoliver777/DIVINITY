@@ -40,6 +40,20 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.4.0
+- A new factory library: 168 presets, 21 in each of eight categories: BASS, LEAD, SYNTH, ARP/SEQ, PAD, DRUMS, PERCUSSION, FX.
+  Built for wave, witch house, trap, trance, garage and ambient (one click on the style tags in the BROWSER).
+- BASS: barnacle boi's six Serum reeses (Knuckle, Velvet, Black Lantern, Throat, Silk, Clenched), his dirty reese, 808s, a sub and new reeses. Every reese glides (80-218 ms).
+- DRUMS: trap hat patterns (eighths, sixteenths, triplet runs, rolls, pitch climbs and dives), snare rolls, claps and kicks. Hold one key: they lock to your tempo.
+- PERCUSSION: crashes, rides, ride bell, open hats, rims, snares, claps, toms and tom fills.
+- FX: risers, downlifters, impacts, up / down sweeps, reverse cymbal, textures and hits.
+- New built-in drum sounds: Crash, Ride, Ride Bell, Tom, Snare, Snare Trap, Kick Punch, Hat Tight, Cymbal Swell.
+
+PRESET PACKS
+- User and purchased presets live in: Documents / TRIPLE SEVEN AUDIO / DIVINITY / Presets
+  Drop a pack folder in there (sub-folders are fine). Each preset keeps the category it was saved in,
+  shows up under that category and under USER in the BROWSER, and stays separate from the factory library.
+
 NEW IN 2.3.0
 - barnacle boi's own Serum reeses, rebuilt in DIVINITY: BB REESE PUNCH, BB BASIC REESE, BB LORNINGTON, BB MIDRANGE REESE, BB SMOOTH REESE, BB TIGHT REESE (top of BASS).
 - New Divine 5.0 engine (default): unison voices spread hard across the stereo field like Serum, and up to 16 unison voices per oscillator (was 8).

@@ -274,7 +274,7 @@ static juce::String roleOf (const juce::String& cat, const juce::String& tags)
 {
     static const juce::StringArray base { "REESE", "BASS", "LEAD", "SYNTH", "PAD", "TEXTURE", "SEQUENCE", "PERCUSSION", "FX" };
     if (base.contains (cat)) return cat;
-    if (cat == "ARP/SEQUENCE") return "SEQUENCE";
+    if (cat == "ARP/SEQUENCE" || cat == "ARP/SEQ") return "SEQUENCE";
     if (cat == "HATS" || cat == "PERCS" || cat == "DRUMS") return "PERCUSSION";
     const auto t = juce::StringArray::fromTokens (tags, " ,", "");
     if (t.contains ("Loop")) return "PERCUSSION";
@@ -293,7 +293,7 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
                                         juce::String* verboseLine = nullptr)
 {
     const double sr = 48000;
-    const auto c = fp.category == "ARP/SEQUENCE" ? juce::String ("SEQUENCE") : fp.category == "DRUMS" ? juce::String ("PERCUSSION") : fp.category;
+    const auto c = (fp.category == "ARP/SEQUENCE" || fp.category == "ARP/SEQ") ? juce::String ("SEQUENCE") : fp.category == "DRUMS" ? juce::String ("PERCUSSION") : fp.category;
     const auto role = roleOf (fp.category, fp.tags);
     p.presets.applyFactoryPreset (fp);
     std::vector<Note> notes;
@@ -419,16 +419,15 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 24 }, { "LEAD", 3 }, { "SYNTH", 4 }, { "DRUMS", 13 }, { "FX", 16 } };
-    bool counts = perCat.size() == 5;
+    const std::pair<const char*, int> want[] = { { "BASS", 21 }, { "LEAD", 21 }, { "SYNTH", 21 }, { "ARP/SEQ", 21 }, { "PAD", 21 }, { "DRUMS", 21 }, { "PERCUSSION", 21 }, { "FX", 21 } };
+    bool counts = perCat.size() == 8;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 60 && counts, "60 factory presets in BASS, LEAD, SYNTH, DRUMS, FX (" << (int) list.size() << ")");
+    CHECK (list.size() == 168 && counts, "168 factory presets, 21 in each of the 8 categories (" << (int) list.size() << ")");
     {
         int untagged = 0;
-        static const juce::StringArray styles { "Wave", "Garage", "Witch House", "Trap", "Dubstep", "DnB", "Techno", "Trance", "Cinematic", "Grime", "Future", "FX" };
-        for (auto& fp : list) { bool any = false; for (auto& st : styles) any |= fp.tags.contains (st); untagged += ! any; }
-        int focus = 0; for (auto& fp : list) focus += fp.tags.contains ("Garage") || fp.tags.contains ("Wave");
-        CHECK (untagged == 0 && focus * 2 > (int) list.size(), "every preset has a searchable style tag, and most are garage / wave (" << focus << ")");
+        static const juce::StringArray styles { "Wave", "Witch House", "Trap", "Trance", "Garage", "Ambient" };   // 2.4.0: the six genres the bank is built for
+        for (auto& fp : list) { bool any = false; for (auto& st : styles) any |= fp.tags.contains (st); untagged += ! any; if (! any) std::cout << "  no genre tag: " << fp.name << "\n"; }
+        CHECK (untagged == 0, "every preset is tagged with one of the six genres (wave, witch house, trap, trance, garage, ambient)");
     }
 
     // LFOs are off unless the sound routes them; percussion loops run the step sequencer in TRIGGER mode
@@ -1400,7 +1399,17 @@ static void renderPresetDemos (DivinityProcessor& p, const juce::File& dir)
     int hot = 0, quiet = 0;
     std::map<juce::String, int> demoCats;
     std::vector<float> rmsAll;
-    struct Print { juce::String name, cat; std::vector<float> f; };
+    struct Print { juce::String name, cat; std::vector<float> f; juce::String pattern; };
+    // 2.4.0: a step-sequenced drum pattern's rhythm is part of the sound: "level+ratchet" per step, plus the step rate
+    auto patternOf = [] (const FactoryPreset& fp)
+    {
+        auto v = presetValue (fp, ids::stepOn);
+        if (v.isVoid() || (double) v < 0.5) return juce::String();
+        juce::String sig (presetValue (fp, ids::stepRate).toString() + "|");
+        for (int st = 0; st < kNumSteps; ++st)
+            sig << juce::String (juce::roundToInt ((double) presetValue (fp, ids::step (st, "lvl")) * 9.0)) << juce::String ((int) presetValue (fp, ids::step (st, "rat"))) << ",";
+        return sig;
+    };
     std::vector<Print> prints;
     for (int i = 0; i < list.size(); ++i)
     {
@@ -1417,7 +1426,9 @@ static void renderPresetDemos (DivinityProcessor& p, const juce::File& dir)
         if (peak > -0.2f) ++hot;
         if (rms < -42.0f || ! allFinite (b)) { ++quiet; std::cout << "    ^ too quiet or not finite\n"; }
         rmsAll.push_back (rms);
-        prints.push_back ({ list[i].name, cat, soundFingerprint (b, 48000.0) });
+        static const auto factoryList = createFactoryPresets();
+        const juce::String pat = list[i].isFactory && juce::isPositiveAndBelow (list[i].factoryIndex, (int) factoryList.size()) ? patternOf (factoryList[(size_t) list[i].factoryIndex]) : juce::String();
+        prints.push_back ({ list[i].name, cat, soundFingerprint (b, 48000.0), pat });
         // WAV demos: the classic set + the first preset of every category (keeps CI artefacts small)
         if (demoCats[cat] >= 3) continue;   // three demos per category
         ++demoCats[cat];
@@ -1447,7 +1458,14 @@ static void renderPresetDemos (DivinityProcessor& p, const juce::File& dir)
             for (size_t c = 0; c < prints.size(); ++c)
                 if (c != a && prints[c].cat == prints[a].cat)
                 {
-                    const float d = fingerprintDistance (prints[a].f, prints[c].f);
+                    float d = fingerprintDistance (prints[a].f, prints[c].f);
+                    if (prints[a].pattern.isNotEmpty() && prints[c].pattern.isNotEmpty())
+                    {   // two drum patterns are only copies if the rhythm is (nearly) the same too
+                        const auto pa = juce::StringArray::fromTokens (prints[a].pattern, ",|", ""), pc = juce::StringArray::fromTokens (prints[c].pattern, ",|", "");
+                        int diff = pa[0] != pc[0] ? 8 : 0;
+                        for (int k = 1; k < juce::jmin (pa.size(), pc.size()); ++k) diff += pa[k] != pc[k];
+                        if (diff >= 4) d += kNearDuplicate;
+                    }
                     if (d < best) { best = d; bi = c; }
                 }
             nn[prints[a].cat].push_back (best);
@@ -1590,12 +1608,12 @@ static void testGuardianAngel (DivinityProcessor& p)
     CHECK (currentIs ("BASS", "Reese") && p.apvts.getRawParameterValue (ids::soulX)->load() > 0.6f
            && p.apvts.getRawParameterValue (ids::soulY)->load() < 0.4f, "\"dark aggressive bass\" builds from a reese, pushed aggressive + dark");
     r = brain.createSound ("dreamy evolving wide pad");
-    CHECK (currentIs ("SYNTH", "") && p.apvts.getRawParameterValue (ids::macro (1))->load() > 0.3f
+    CHECK (currentIs ("PAD", "") && p.apvts.getRawParameterValue (ids::macro (1))->load() > 0.3f
            && p.apvts.getRawParameterValue (ids::divineAmount)->load() > 0.2f, "\"dreamy evolving wide pad\" adds movement + Divine");
     {
         // the 0.7 library is reachable by asking
         struct Ask { const char* q; const char* cat; const char* word; };
-        const Ask asks[] = { { "dark wave pad please", "SYNTH", "" }, { "make a wave reese", "BASS", "Reese" },
+        const Ask asks[] = { { "dark wave pad please", "PAD", "" }, { "make a wave reese", "BASS", "Reese" },
                              { "give me a saw lead", "LEAD", "Saw" }, { "trap hat loop", "DRUMS", "Hats" }, { "give me a riser", "FX", "Riser" } };
         int hits = 0;
         for (auto& a : asks) { brain.createSound (a.q); const bool ok = currentIs (a.cat, a.word); hits += ok; if (! ok) std::cout << "    \"" << a.q << "\" -> " << p.presets.getCurrentName() << "\n"; }
@@ -1774,7 +1792,7 @@ static void testSoundEngine2 (DivinityProcessor& p)
         int missing = 0;
         for (auto& fp : createFactoryPresets())
         {
-            if (fp.category == "BASS" || fp.category == "DRUMS") continue;
+            if (fp.category == "BASS" || fp.category == "DRUMS" || fp.category == "PERCUSSION") continue;
             bool wheel = false, touch = false;
             for (auto& [id, v] : fp.values) { wheel |= v.toString() == "Mod Wheel"; touch |= v.toString() == "Aftertouch"; }
             if (! (wheel && touch)) { ++missing; std::cout << "    no wheel/aftertouch: " << fp.name << "\n"; }
