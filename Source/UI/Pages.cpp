@@ -965,7 +965,8 @@ namespace
         }
 
     private:
-        juce::Rectangle<int> rowBounds (int r) const { return { 10, 44 + r * 38, getWidth() - 20, 34 }; }
+        int pitch() const { return juce::jlimit (24, 38, (getHeight() - 44 - 34) / juce::jmax (1, proc.getFxOrder().size())); }
+        juce::Rectangle<int> rowBounds (int r) const { return { 10, 44 + r * pitch(), getWidth() - 20, pitch() - 4 }; }
         juce::Rectangle<int> dotBounds (int r) const { auto rb = rowBounds (r); return { rb.getRight() - 24, rb.getCentreY() - 5, 10, 10 }; }
         int rowAt (int y) const
         {
@@ -976,7 +977,7 @@ namespace
         int targetIndex() const
         {
             const int n = proc.getFxOrder().size();
-            return juce::jlimit (0, n, (dragY - 44 + 19) / 38);
+            return juce::jlimit (0, n, (dragY - 44 + pitch() / 2) / pitch());
         }
         void move (int delta)
         {

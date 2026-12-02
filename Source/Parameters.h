@@ -21,7 +21,7 @@ namespace divinity
     constexpr int kNumMacros   = 8;   // TONE MOVEMENT TEXTURE SPACE (v0.1) + CHARACTER WIDTH PUNCH AIR (v0.7)
     constexpr int kNumSteps    = 16;
     constexpr int kNumModSlots = 8;
-    constexpr int kMaxUnison   = 8;
+    constexpr int kMaxUnison   = 16;   // 2.3.0: Serum-size unison (was 8)
     constexpr int kMaxVoices   = 32;
 
     //--------------------------------------------------------------------------
@@ -34,7 +34,7 @@ namespace divinity
     enum class LfoShape { Sine = 0, Square, Triangle, Random, SawUp, SawDown };   // saws appended in 0.7.0
     enum class StepMode { Modulate = 0, Trigger };
     enum class VoiceMode { Poly = 0, Legato, Mono };
-    enum class EngineMode { Classic = 0, Divine2, Divine3, Divine4 };
+    enum class EngineMode { Classic = 0, Divine2, Divine3, Divine4, Divine5 };
     // 0.8.0
     enum class OscWarp { Off = 0, Sync, FM, AM, BendPlus, BendMinus, Pwm, PhaseDist, Mirror };
     enum class Quality { Eco = 0, Standard, HQ };

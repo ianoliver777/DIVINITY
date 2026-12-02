@@ -15,7 +15,7 @@ namespace divinity
 struct EngineSnapshot
 {
     struct Osc   { bool on; int engine, table, wave, unison, oct, semi; float pos, fold, pw, detune, width, phase, fine, level; bool randPhase; float blend;
-                   int warp, warpSrc; float warpAmt; };   // warp: 0.8.0
+                   int warp, warpSrc; float warpAmt; bool filtered = true; };   // warp: 0.8.0, filtered: 2.3.0
     struct Filt  { int type; float cutoff, res, drive, mix, keytrack; };
     struct Env   { float a, d, s, r, curve, ac, dc, rc; };
     struct LfoP  { int shape, div; float rate, depth, phase, smooth; bool sync, on; float pts[16]; };
@@ -25,6 +25,7 @@ struct EngineSnapshot
     std::array<Osc, kNumOscs> osc {};
     bool subOn = false; int subMode = 0; float subLevel = 0;
     bool noiseOn = false; int noiseType = 0; float noiseLevel = 0;
+    bool subFiltered = true, noiseFiltered = true;   // 2.3.0
     std::array<Filt, 2> filt {};
     int routing = 0;
     std::array<Env, kNumEnvs> env {};
@@ -35,7 +36,8 @@ struct EngineSnapshot
     float glideMs = 0, masterTune = 0;
     bool v2 = true;          // Divine 2.0 engine (false = Classic 1.0, bit-compatible with v0.5)
     bool v3 = true;          // Divine 3.0: wide unison range, gentler filter drive (v2 stays exactly as it was)
-    bool v4 = true;          // Divine 4.0: unison low-end anchor + warm analog voice output stage
+    bool v4 = false;         // Divine 4.0 only: unison low-end anchor + warm analog voice output stage
+    bool v5 = true;          // Divine 5.0: Serum-style hard unison panning
     float analog = 0.3f;     // organic drift amount (v2)
 
     // 0.7.0
@@ -61,6 +63,7 @@ private:
     struct OscRefs { std::atomic<float>* p[20]; };
     std::array<OscRefs, kNumOscs> osc;
     std::atomic<float>* sub[3]; std::atomic<float>* noise[3];
+    std::array<std::atomic<float>*, kNumOscs> oscFiltered {}; std::atomic<float>* subFiltered = nullptr; std::atomic<float>* noiseFiltered = nullptr;   // 2.3.0
     std::array<std::array<std::atomic<float>*, 6>, 2> filt;
     std::atomic<float>* routing;
     std::array<std::array<std::atomic<float>*, 8>, kNumEnvs> env;
@@ -233,7 +236,8 @@ private:
     double samplesElapsed = 0.0;
 
     std::vector<float> scratchL, scratchR;
-    std::vector<float> stackL, stackR;   // Divine 4.0: unison stack before the low-end split
+    std::vector<float> stackL, stackR;
+    std::vector<float> dryL, dryR;       // 2.3.0: sources routed past the filters   // Divine 4.0: unison stack before the low-end split
     float darkNoiseCoeff = 0.05f;
 };
 

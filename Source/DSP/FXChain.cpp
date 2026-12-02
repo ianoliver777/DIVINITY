@@ -898,6 +898,105 @@ namespace
         static constexpr int kAp = 4;
         std::vector<float> apBuf[kAp]; int apLen[kAp] {}, apPos[kAp] {};
     };
+    //==========================================================================
+    /** 2.3.0 Hyper / Dimension. Hyper: 2-7 drifting, detuned copies of the sound (modulated short delays at
+        de-synchronised rates) panned across the field: unison for the whole patch. Dimension: two modulated
+        taps of the mid, added to the side only, so it widens without touching the mono sum. */
+    class HyperModule : public FxModule
+    {
+    public:
+        explicit HyperModule (juce::AudioProcessorValueTreeState& s)
+            : FxModule (s, hyperOn), rate (p (hyperRate)), detune (p (hyperDetune)), voices (p (hyperVoices)),
+              mix (p (hyperMix)), size (p (dimSize)), dmix (p (dimMix)) {}
+        void prepare (double sr, int) override
+        {
+            fs = sr;
+            len = (int) (sr * 0.08) + 4;
+            for (auto& b : bufs) b.assign ((size_t) len, 0.0f);
+            for (auto* sv : { &mixS, &dmixS, &depthS, &sizeS }) sv->reset (sr, 0.05);
+            reset();
+        }
+        void reset() override
+        {
+            for (auto& b : bufs) std::fill (b.begin(), b.end(), 0.0f);
+            w = 0;
+            for (int v = 0; v < kV; ++v) ph[v] = std::fmod (0.37 + 0.618034 * v, 1.0);
+            dph[0] = 0.0; dph[1] = 0.41;
+            mixS.setCurrentAndTargetValue (mix->load()); dmixS.setCurrentAndTargetValue (dmix->load());
+            depthS.setCurrentAndTargetValue (depthSec()); sizeS.setCurrentAndTargetValue (size->load());
+        }
+        void process (float* L, float* R, int n, const FxContext&) noexcept override
+        {
+            const int nv = juce::jlimit (2, kV, (int) std::lround (voices->load()));
+            const double rateHz = 0.05 * std::pow (160.0, (double) juce::jlimit (0.0f, 1.0f, rate->load()));   // 0.05 - 8 Hz
+            mixS.setTargetValue (mix->load()); dmixS.setTargetValue (dmix->load());
+            depthS.setTargetValue (depthSec()); sizeS.setTargetValue (size->load());
+            double inc[kV]; float base[kV], gl[kV], gr[kV];
+            const float norm = std::sqrt (2.0f / (float) nv);
+            for (int v = 0; v < nv; ++v)
+            {
+                const float t = (float) v / (float) (nv - 1);
+                inc[v] = rateHz * (0.73 + 0.54 * std::fmod (v * 0.618034, 1.0)) / fs;
+                base[v] = (float) fs * (0.006f + 0.005f * std::fmod ((float) v * 0.38197f, 1.0f));
+                const float a = (t * 2.0f - 1.0f + 1.0f) * 0.25f * kPi;   // pan -1..+1 -> 0..pi/2
+                gl[v] = std::cos (a) * norm; gr[v] = std::sin (a) * norm;
+            }
+            auto& hb = bufs[0]; auto& db = bufs[1];
+            const double dinc0 = 0.31 / fs, dinc1 = 0.43 / fs;
+            for (int s = 0; s < n; ++s)
+            {
+                float l = L[s], r = R[s];
+                const float m = 0.5f * (l + r);
+                hb[(size_t) w] = m;
+                const float hm = mixS.getNextValue(), dep = depthS.getNextValue() * (float) fs;
+                if (hm > 1.0e-4f)
+                {
+                    float wl = 0.0f, wr = 0.0f;
+                    for (int v = 0; v < nv; ++v)
+                    {
+                        const float d = base[v] + dep * (float) std::sin (kTwoPiD * ph[v]);
+                        const float y = tap (hb, d);
+                        wl += y * gl[v]; wr += y * gr[v];
+                        ph[v] += inc[v]; if (ph[v] >= 1.0) ph[v] -= 1.0;
+                    }
+                    const float dg = std::cos (hm * 0.5f * kPi), wg = std::sin (hm * 0.5f * kPi);
+                    l = l * dg + wl * wg; r = r * dg + wr * wg;
+                }
+                const float dm = dmixS.getNextValue();
+                const float mid = 0.5f * (l + r);
+                db[(size_t) w] = mid;
+                if (dm > 1.0e-4f)
+                {
+                    const float dl = (float) fs * (0.006f + 0.024f * sizeS.getNextValue());
+                    const float yl = tap (db, dl * (1.0f + 0.03f * (float) std::sin (kTwoPiD * dph[0])));
+                    const float yr = tap (db, dl * 1.37f * (1.0f + 0.03f * (float) std::sin (kTwoPiD * dph[1])));
+                    const float sd = 0.7f * dm * (yl - yr);
+                    l += sd; r -= sd;
+                }
+                else sizeS.skip (1);
+                dph[0] += dinc0; if (dph[0] >= 1.0) dph[0] -= 1.0;
+                dph[1] += dinc1; if (dph[1] >= 1.0) dph[1] -= 1.0;
+                if (++w >= len) w = 0;
+                L[s] = l; R[s] = r;
+            }
+        }
+    private:
+        static constexpr int kV = 7;
+        static constexpr double kTwoPiD = 6.283185307179586;
+        float depthSec() const noexcept { const float d = juce::jlimit (0.0f, 1.0f, detune->load()); return 0.00005f + 0.0045f * std::pow (d, 1.3f); }
+        float tap (const std::vector<float>& b, float d) const noexcept
+        {
+            float rp = (float) w - juce::jlimit (1.0f, (float) (len - 3), d); if (rp < 0.0f) rp += (float) len;
+            const int i0 = (int) rp; const int i1 = i0 + 1 >= len ? 0 : i0 + 1;
+            const float fr = rp - (float) i0;
+            return b[(size_t) i0] + fr * (b[(size_t) i1] - b[(size_t) i0]);
+        }
+        std::atomic<float> *rate, *detune, *voices, *mix, *size, *dmix;
+        std::array<std::vector<float>, 2> bufs;
+        double fs = 48000.0, ph[kV] {}, dph[2] {};
+        int len = 1, w = 0;
+        juce::SmoothedValue<float> mixS, dmixS, depthS, sizeS;
+    };
 }
 
 //==============================================================================
@@ -920,6 +1019,7 @@ FXChain::FXChain (juce::AudioProcessorValueTreeState& s) : apvts (s)
     modules.push_back (std::make_unique<DelayModule> (s, display));
     modules.push_back (std::make_unique<ReverbModule> (s, display));
     modules.push_back (std::make_unique<StereoModule> (s));
+    modules.push_back (std::make_unique<HyperModule> (s));   // 2.3.0
     jassert (modules.size() == fxCatalog().size());
 
     limOn = s.getRawParameterValue (ids::limOn);

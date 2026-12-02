@@ -46,6 +46,8 @@ const std::vector<FxDef>& fxCatalog()
           { { ids::revPredelay, "Pre-Delay" }, { ids::revSize, "Size" }, { ids::revDamp, "Damping" }, { ids::revWidth, "Width" }, { ids::revMix, "Mix" } }, {}, {} },
         { "stereo", "Stereo", "Width, spread, pan, mono-bass and gain: the final polish before the limiter.", stereoOn,
           { { stereoWidth, "Width" }, { stereoSpread, "Spread" }, { stereoPan, "Pan", true }, { stereoMonoFreq, "Mono Below" }, { stereoGain, "Gain", true } }, {}, { { stereoMonoBass, "MONO BASS" } } },
+        { "hyper", "Hyper / Dimension", "Unison for the whole sound: up to 7 detuned, drifting copies spread across the stereo field for a thick, wide wall, plus a Dimension stage that opens the image without hurting mono.", hyperOn,
+          { { hyperRate, "Rate" }, { hyperDetune, "Detune" }, { hyperVoices, "Voices" }, { hyperMix, "Mix" }, { dimSize, "Dim Size" }, { dimMix, "Dim Mix" } }, {}, {} },
     };
     return c;
 }
@@ -59,7 +61,7 @@ int fxIndexForKey (const juce::String& key)
 
 juce::StringArray defaultFxOrder()
 {
-    return { "eq", "comp", "sat", "dist", "crush", "trans", "mb", "chorus", "flanger", "phaser", "trem", "ring", "fshift", "delay", "reverb", "stereo" };
+    return { "eq", "comp", "sat", "dist", "crush", "trans", "mb", "hyper", "chorus", "flanger", "phaser", "trem", "ring", "fshift", "delay", "reverb", "stereo" };
 }
 
 juce::StringArray sanitiseFxOrder (const juce::StringArray& keys)
@@ -226,6 +228,9 @@ juce::String fxHelpText (const juce::String& id)
         { fshiftShift, "Frequency Shift: moves every partial by the same Hz. Small values beat and swirl, large values go alien." },
         { fshiftMix, "Freq Shifter Mix." },
         { stereoWidth, "Stereo Width: 0% mono, 100% unchanged, 200% extra wide." },
+        { hyperRate, "Hyper Rate: how fast the detuned copies drift." }, { hyperDetune, "Hyper Detune: how far the copies are detuned from each other." },
+        { hyperVoices, "Hyper Voices: how many detuned copies (2-7)." }, { hyperMix, "Hyper Mix: blend of the detuned copies against the dry sound." },
+        { dimSize, "Dimension Size: the size of the stereo dimension space." }, { dimMix, "Dimension Mix: how much Dimension widening. It only adds to the sides, so mono stays intact." },
         { stereoSpread, "Stereo Spread: creates new width from the centre (a decorrelated copy of the mids and highs goes to the sides, like a pro stereo imager). Folds back to mono perfectly, and the bass under 250 Hz is never touched." }, { stereoPan, "Stereo Pan." },
         { stereoMonoBass, "Mono Bass: keeps everything below the Mono Below frequency centred for a solid low end." },
         { stereoMonoFreq, "Mono Below: the frequency under which Mono Bass collapses to mono." }, { stereoGain, "Stereo Gain: output trim before the limiter." },

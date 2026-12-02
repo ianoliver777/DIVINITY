@@ -40,6 +40,13 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.3.0
+- barnacle boi's own Serum reeses, rebuilt in DIVINITY: BB REESE PUNCH, BB BASIC REESE, BB LORNINGTON, BB MIDRANGE REESE, BB SMOOTH REESE, BB TIGHT REESE (top of BASS).
+- New Divine 5.0 engine (default): unison voices spread hard across the stereo field like Serum, and up to 16 unison voices per oscillator (was 8).
+- New Hyper / Dimension effect: unison for the whole sound plus a mono-safe stereo dimension.
+- Each oscillator, the sub and the noise can now skip the filters (like Serum's routing).
+- The older factory presets are pinned to the engine they were made on, so they sound exactly as before.
+
 NEW IN 2.2.2
 - New SPREAD knob on the Stereo module: real width from the centre, like a stereo imager. Mono-safe (the mono sum does not change) and it never touches the bass.
 - All factory reeses and synths are much wider now (the top end especially), while still hitting solid in mono.

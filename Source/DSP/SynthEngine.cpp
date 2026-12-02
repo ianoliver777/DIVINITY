@@ -20,6 +20,8 @@ EngineParamRefs::EngineParamRefs (juce::AudioProcessorValueTreeState& s)
         for (int k = 0; k < 20; ++k)
             osc[(size_t) i].p[k] = get (ids::osc (i, oscNames[k]));
 
+    for (int i = 0; i < kNumOscs; ++i) oscFiltered[(size_t) i] = get (ids::osc (i, "filtered"));
+    subFiltered = get ("sub_filtered"); noiseFiltered = get ("noise_filtered");
     sub[0] = get (ids::subOn); sub[1] = get (ids::subMode); sub[2] = get (ids::subLevel);
     noise[0] = get (ids::noiseOn); noise[1] = get (ids::noiseType); noise[2] = get (ids::noiseLevel);
 
@@ -78,7 +80,9 @@ void EngineParamRefs::read (EngineSnapshot& s) const noexcept
         o.width = f (p[9]); o.phase = f (p[10]); o.randPhase = b (p[11]); o.oct = i (p[12]); o.semi = i (p[13]);
         o.fine = f (p[14]); o.level = f (p[15]); o.blend = f (p[16]);
         o.warp = juce::jlimit (0, (int) OscWarp::Mirror, i (p[17])); o.warpSrc = juce::jlimit (0, kNumOscs - 1, i (p[18])); o.warpAmt = f (p[19]);
+        o.filtered = b (oscFiltered[(size_t) k]);
     }
+    s.subFiltered = b (subFiltered); s.noiseFiltered = b (noiseFiltered);
     s.subOn = b (sub[0]); s.subMode = i (sub[1]); s.subLevel = f (sub[2]);
     s.noiseOn = b (noise[0]); s.noiseType = i (noise[1]); s.noiseLevel = f (noise[2]);
     for (int k = 0; k < 2; ++k)
@@ -110,7 +114,8 @@ void EngineParamRefs::read (EngineSnapshot& s) const noexcept
     s.bendRange = i (global[1]); s.glideMs = f (global[2]); s.voiceMode = i (global[3]); s.masterTune = f (global[4]);
     s.v2 = i (engineMode) >= (int) EngineMode::Divine2;
     s.v3 = i (engineMode) >= (int) EngineMode::Divine3;
-    s.v4 = i (engineMode) >= (int) EngineMode::Divine4;
+    s.v4 = i (engineMode) == (int) EngineMode::Divine4;   // 5.0 drops the anchor + warm stage (Serum-faithful)
+    s.v5 = i (engineMode) >= (int) EngineMode::Divine5;
     s.analog = juce::jlimit (0.0f, 1.0f, f (analog));
     s.velSens = f (velSens);
     s.rndRate = f (rnd[0]); s.rndSmooth = f (rnd[1]); s.rndSync = b (rnd[2]); s.rndDiv = i (rnd[3]);
@@ -138,6 +143,8 @@ void SynthEngine::prepare (double sr, int maxBlockSize)
     scratchL.assign ((size_t) juce::jmax (kControlBlock, maxBlockSize), 0.0f);
     scratchR.assign (scratchL.size(), 0.0f);
     stackL.assign (scratchL.size(), 0.0f);
+    dryL.assign (scratchL.size(), 0.0f);
+    dryR.assign (scratchL.size(), 0.0f);
     stackR.assign (scratchL.size(), 0.0f);
     darkNoiseCoeff = (float) (1.0 - std::exp (-kTwoPi * 400.0 / sr));
 
@@ -660,7 +667,8 @@ namespace
 
     // fixed, slightly irregular unison spacing: breaks up the perfectly periodic beating
     // (and the periodic centre cancellation) of evenly spaced detune
-    constexpr float kUnisonIrregular[kMaxUnison] = { 1.0f, 0.93f, 1.06f, 0.97f, 1.03f, 0.91f, 1.08f, 0.96f };
+    constexpr float kUnisonIrregular[kMaxUnison] = { 1.0f, 0.93f, 1.06f, 0.97f, 1.03f, 0.91f, 1.08f, 0.96f,
+                                                    1.02f, 0.95f, 1.07f, 0.92f, 1.04f, 0.98f, 1.05f, 0.94f };
 }
 
 //==============================================================================
@@ -932,6 +940,12 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
     float* mixR = scratchR.data();
     std::fill (mixL, mixL + n, 0.0f);
     std::fill (mixR, mixR + n, 0.0f);
+    // 2.3.0 routing: sources switched off "through filter" render into the dry pair, added back after the filters
+    float* const filtL = mixL; float* const filtR = mixR;
+    float* const bypL = dryL.data(); float* const bypR = dryR.data();
+    std::fill (bypL, bypL + n, 0.0f);
+    std::fill (bypR, bypR + n, 0.0f);
+    bool anyDry = false;
 
     // ---- modulators for SYNC / FM / AM (0.8.0) ----
     // Each source is rendered once per voice (centre pitch, pre-level) so it can be switched off and still modulate.
@@ -952,6 +966,9 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
     {
         const auto& op = snap.osc[(size_t) o];
         if (! op.on) { v.lastLevel[(size_t) o] = 0.0f; continue; }
+        float* mixL = op.filtered ? filtL : bypL;   // NOLINT (shadows the voice mix on purpose: per-source routing)
+        float* mixR = op.filtered ? filtR : bypR;
+        anyDry = anyDry || ! op.filtered;
 
         const float levelT  = juce::jlimit (0.0f, 1.0f, op.level + dest[(size_t) oscModDest (2, o)]);
         const float posT    = juce::jlimit (0.0f, 1.0f, op.pos + dest[(size_t) oscModDest (1, o)]);
@@ -1011,7 +1028,8 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
                 cents += v.uniDrift[(size_t) o][(size_t) u].advance (v.driftRng, blockSecs, 0.9f) * analogAmt * (nU > 1 ? (snap.v3 ? 2.0f : 4.0f) : 1.5f);
             }
             // alternate sides so neighbouring detune values don't stack on one side
-            const float pan = (u % 2 == 0 ? 1.0f : -1.0f) * std::abs (spreadPos) * width;
+            // Divine 5.0: every detuned voice sits hard on its side (Serum-style), only an exact centre voice stays centred
+            const float pan = (u % 2 == 0 ? 1.0f : -1.0f) * (snap.v5 ? (std::abs (spreadPos) > 1.0e-4f ? 1.0f : 0.0f) : std::abs (spreadPos)) * width;
             float gL, gR; panGains (pan, gL, gR);
             if (blend < 1.0f) { const float w = 1.0f - (1.0f - blend) * std::abs (spreadPos); gL *= w; gR *= w; }
             gL *= uniGain; gR *= uniGain;
@@ -1165,6 +1183,9 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
 
     // ---- sub ----
     {
+        float* mixL = snap.subFiltered ? filtL : bypL;
+        float* mixR = snap.subFiltered ? filtR : bypR;
+        anyDry = anyDry || ! snap.subFiltered;
         const float subT = snap.subOn ? juce::jlimit (0.0f, 1.0f, snap.subLevel + D (ModDest::SubLevel)) : 0.0f;
         const float sub0 = v.rampsValid ? v.lastSub : subT;
         v.lastSub = subT;
@@ -1185,6 +1206,9 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
 
     // ---- noise ----
     {
+        float* mixL = snap.noiseFiltered ? filtL : bypL;
+        float* mixR = snap.noiseFiltered ? filtR : bypR;
+        anyDry = anyDry || ! snap.noiseFiltered;
         const float nzT = snap.noiseOn ? juce::jlimit (0.0f, 1.0f, snap.noiseLevel + D (ModDest::NoiseLevel)) : 0.0f;
         const float nz0 = v.rampsValid ? v.lastNoise : nzT;
         v.lastNoise = nzT;
@@ -1383,6 +1407,7 @@ void SynthEngine::renderVoice (Voice& v, float* outL, float* outR, int n, const 
             l = runFilter (1, 0, runFilter (0, 0, l, c[0]), c[1]);
             r = runFilter (1, 1, runFilter (0, 1, r, c[0]), c[1]);
         }
+        if (anyDry) { l += bypL[s]; r += bypR[s]; }   // 2.3.0: sources routed past the filters
 
         if (snap.v4)
         {

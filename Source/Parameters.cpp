@@ -313,6 +313,24 @@ static void addVersion22Parameters (juce::AudioProcessorValueTreeState::Paramete
                      juce::NormalisableRange<float> (0.0f, 1.0f), 0.0f,
                      juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; })));
     layout.add (std::move (g));
+
+    // 2.3.0: Hyper / Dimension
+    auto pct = juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; });
+    auto h = std::make_unique<juce::AudioProcessorParameterGroup> ("v23", "2.3", "|");
+    h->addChild (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { fxids::hyperOn, 1 }, "Hyper On", false));
+    h->addChild (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { fxids::hyperRate, 1 }, "Hyper Rate", juce::NormalisableRange<float> (0.0f, 1.0f), 0.25f, pct));
+    h->addChild (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { fxids::hyperDetune, 1 }, "Hyper Detune", juce::NormalisableRange<float> (0.0f, 1.0f), 0.25f, pct));
+    h->addChild (std::make_unique<juce::AudioParameterInt> (juce::ParameterID { fxids::hyperVoices, 1 }, "Hyper Voices", 2, 7, 4));
+    h->addChild (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { fxids::hyperMix, 1 }, "Hyper Mix", juce::NormalisableRange<float> (0.0f, 1.0f), 0.5f, pct));
+    h->addChild (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { fxids::dimSize, 1 }, "Dimension Size", juce::NormalisableRange<float> (0.0f, 1.0f), 0.5f, pct));
+    h->addChild (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { fxids::dimMix, 1 }, "Dimension Mix", juce::NormalisableRange<float> (0.0f, 1.0f), 0.0f, pct));
+    // 2.3.0: per-source filter routing (Serum-style): off = straight past the filters
+    for (int i = 0; i < kNumOscs; ++i)
+        h->addChild (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { ids::osc (i, "filtered"), 1 },
+                         "Osc " + juce::String::charToString ((juce::juce_wchar) ('A' + i)) + " Through Filter", true));
+    h->addChild (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "sub_filtered", 1 }, "Sub Through Filter", true));
+    h->addChild (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "noise_filtered", 1 }, "Noise Through Filter", true));
+    layout.add (std::move (h));
 }
 
 static void addVersion13Parameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
@@ -593,7 +611,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         group->addChild (std::make_unique<APC> (pid (ids::voiceMode), "Voice Mode", juce::StringArray { "Poly", "Legato", "Mono" }, 0));
         group->addChild (std::make_unique<APF> (pid (ids::masterTune), "Master Tune", juce::NormalisableRange<float> (-100.0f, 100.0f), 0.0f, cents()));
         group->addChild (std::make_unique<APF> (pid (ids::master), "Master Volume", juce::NormalisableRange<float> (-60.0f, 6.0f, 0.0f, 2.5f), -6.0f, db()));
-        group->addChild (std::make_unique<APC> (pid (ids::engineMode), "Engine", juce::StringArray { "Classic 1.0", "Divine 2.0", "Divine 3.0", "Divine 4.0" }, 3));
+        group->addChild (std::make_unique<APC> (pid (ids::engineMode), "Engine", juce::StringArray { "Classic 1.0", "Divine 2.0", "Divine 3.0", "Divine 4.0", "Divine 5.0" }, 4));
         group->addChild (std::make_unique<APF> (pid (ids::analog), "Analog Drift", juce::NormalisableRange<float> (0.0f, 1.0f), 0.3f, pct()));
         layout.add (std::move (group));
     }
@@ -779,6 +797,7 @@ juce::String helpTextFor (const juce::String& id)
     if (id == ids::revDamp)    return "Reverb Damping: absorbs high frequencies for a darker, softer space.";
     if (id == ids::revWidth)   return "Reverb Width: how wide the reverb spreads in stereo.";
     if (id == ids::limOn)      return "Limiter: catches peaks so the output never clips.";
+    if (id.endsWith ("_filtered")) return "Through Filter: on sends this source through the filters, off sends it straight past them (like Serum's routing), e.g. a clean sub under a filtered reese.";
     if (id == ids::subMode)    return "Sub: a clean sine/triangle/square one or two octaves below the played note. Great for weight under basses.";
     if (id == ids::subLevel)   return "Sub Level: how loud the sub oscillator is.";
     if (id == ids::noiseType)  return "Noise Type: White is bright and hissy, Pink is softer, Bright is airy, Dark is rumbly.";
@@ -796,7 +815,7 @@ juce::String helpTextFor (const juce::String& id)
     if (id == ids::master)     return "Master Volume: final output level.";
     if (id == ids::masterTune) return "Master Tune: shifts the tuning of the whole instrument in cents.";
     if (id == ids::limCeiling) return "Limiter Ceiling: the loudest the output is allowed to get.";
-    if (id == ids::engineMode) return "Engine: Divine 4.0 (default) keeps the low end of every unison stack solid (no thin, cancelling reese lows) and runs each voice through a warm analog output stage; it also has Serum-range unison detune and a filter drive that keeps punch. Divine 3.0, 2.0 and Classic 1.0 keep older sounds and projects exactly as they were made.";
+    if (id == ids::engineMode) return "Engine: Divine 5.0 (default) spreads unison voices hard across the stereo field the way Serum does, for fully wide stacks, with up to 16 voices per oscillator. Divine 4.0 keeps the low end of every unison stack solid (no thin, cancelling reese lows) and runs each voice through a warm analog output stage; 4.0 also has Serum-range unison detune and a filter drive that keeps punch. Divine 3.0, 2.0 and Classic 1.0 keep older sounds and projects exactly as they were made.";
     if (id == ids::analog)     return "Analog Drift: slow, organic wander in unison voices, pitch and filter cutoff, a little different on every note. 0% is perfectly static and digital; 30% feels alive; 100% is a worn-out tape machine. (Divine 2.0 engine.)";
     if (id == ids::revPredelay) return "Reverb Pre-Delay: a short gap before the reverb starts, so the dry note stays clear in front of the space.";
     if (auto t = arpHelpText (id); t.isNotEmpty()) return t;
