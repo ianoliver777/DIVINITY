@@ -7,7 +7,7 @@ static void addMatchedBank (std::vector<Spec>& out)
         Spec s; s.name = name; s.category = cat; s.tags = tags; s.description = desc; s.patch = std::move (p);
         out.push_back (std::move (s));
     };
-    { Patch p; p.set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("vel_sens", 0.0)
+    { Patch p; p.set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("glide", 100.0).choice ("voice_mode", "Mono").set ("vel_sens", 0.0)
             .set ("env1_attack", 0.003)
             .set ("env1_decay", 1.0)
             .set ("env1_sustain", 1.0)

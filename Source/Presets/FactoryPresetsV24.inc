@@ -7,18 +7,18 @@ static void addV24Bank (std::vector<Spec>& out)
         Spec s; s.name = name; s.category = cat; s.tags = tags; s.description = desc; s.patch = std::move (p);
         out.push_back (std::move (s));
     };
-    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.07, 0.0, 0.07).mod ("ENV 2", "Osc A Pitch", 0.16).env (0, 0.001, 2.6, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (70, true).sat (0.2, 0.5).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
-      add ("BASS", "Glass Floor 808", "808 Trap Wave Sub Clean", "a clean, round 808 with a short pitch drop and a long, even sustain", p); }
-    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.06, 0.0, 0.06).mod ("ENV 2", "Osc A Pitch", 0.2).env (0, 0.001, 2.2, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (90, true).dist ("Tube", 0.55, 0.6, 0.55).ott (0.35, 0.4, 0.0).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
-      add ("BASS", "Heavy Rain 808", "808 Trap Distorted Witch House", "a tube-driven 808 that growls in the mids and still holds the sub", p); }
-    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.09, 0.0, 0.09).mod ("ENV 2", "Osc A Pitch", 0.12).env (0, 0.001, 3.5, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (110, true).an (1, "Triangle", 0.35).tune (1, 1).dist ("Tape", 0.5, 0.55).eq (2.0, 400, -2.0, -4.0, 80.0, 5000.0).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
-      add ("BASS", "Grave 808", "808 Trap Witch House Sub Long", "a deep, slow 808 that rings out for days under dark tracks", p); }
-    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.05, 0.0, 0.05).mod ("ENV 2", "Osc A Pitch", 0.22).env (0, 0.001, 2.0, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (160, true).dist ("Soft Cubic", 0.45, 0.5, 0.6).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
-      add ("BASS", "Slide Bomb 808", "808 Trap Slide Glide", "a punchy 808 built for long slides between notes", p); }
-    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.04, 0.0, 0.04).mod ("ENV 2", "Osc A Pitch", 0.28).env (0, 0.001, 0.55, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (60, true).dist ("Hard Clip", 0.5, 0.55, 0.7).trans (0.5, -0.3).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
-      add ("BASS", "Short Fuse 808", "808 Trap Punch Short", "a short, clipped 808 that hits hard and gets out of the way", p); }
-    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.06, 0.0, 0.06).mod ("ENV 2", "Osc A Pitch", 0.18).env (0, 0.001, 1.8, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (85, true).fold (0, 0.22).sat (0.35, 0.6).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
-      add ("BASS", "Ghost Fold 808", "808 Trap Wave Folded", "an 808 with a folded top end that cuts through small speakers", p); }
+    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.07, 0.0, 0.07).mod ("ENV 2", "Osc A Pitch", 0.16).env (0, 0.001, 2.6, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (70, true).dist ("Sine Fold", 0.55, 0.65, 0.75).sat (0.4, 0.6).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
+      add ("BASS", "Glass Floor 808", "808 Trap Wave Distorted Folded Bright", "a folded, glassy 808: the sine is wavefolded into a bright, crisp top that cuts through", p); }
+    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.06, 0.0, 0.06).mod ("ENV 2", "Osc A Pitch", 0.2).env (0, 0.001, 2.2, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (90, true).dist ("Tube", 0.9, 0.85, 0.5).ott (0.55, 0.35, 0.0).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
+      add ("BASS", "Heavy Rain 808", "808 Trap Distorted Witch House Tube", "a thick, tube-cranked 808 squashed by multiband compression: growls everywhere and never loses the sub", p); }
+    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.09, 0.0, 0.09).mod ("ENV 2", "Osc A Pitch", 0.12).env (0, 0.001, 3.5, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (110, true).an (1, "Triangle", 0.35).tune (1, 1).dist ("Fuzz", 0.75, 0.75, 0.25).filt (0, "Low Pass 24", 480, 0.2).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
+      add ("BASS", "Grave 808", "808 Trap Witch House Distorted Fuzz Dark", "a dark, fuzzed-out 808 that rings for days, rumbling under a low filter", p); }
+    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.05, 0.0, 0.05).mod ("ENV 2", "Osc A Pitch", 0.3).env (0, 0.001, 2.0, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (160, true).an (1, "Saw", 0.22).tune (1, 1).dist ("Diode", 0.8, 0.8, 0.7).eq (1.0, 1300, 5.0, 0.0).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
+      add ("BASS", "Slide Bomb 808", "808 Trap Distorted Diode Slide Glide", "a diode-driven 808 with a big pitch drop, built for long slides between notes", p); }
+    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.035, 0.0, 0.035).mod ("ENV 2", "Osc A Pitch", 0.38).env (0, 0.001, 0.55, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (60, true).dist ("Hard Clip", 0.95, 1.0, 0.75).trans (0.6, -0.3).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
+      add ("BASS", "Short Fuse 808", "808 Trap Distorted Clipped Punch Short", "a short 808 slammed into a hard clipper: all knock, gone in a heartbeat", p); }
+    { Patch p; p.an (0, "Sine", 0.9).tight (0, 0.25).env (1, 0.0, 0.06, 0.0, 0.06).mod ("ENV 2", "Osc A Pitch", 0.2).env (0, 0.001, 1.8, 0.0, 0.35).filt (0, "Off", 20000, 0.0).mono (85, true).fold (0, 0.4).dist ("Square Fuzz", 0.6, 0.6, 0.55).crush (9.0, 1.0, 0.35).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
+      add ("BASS", "Ghost Fold 808", "808 Trap Wave Distorted Digital Crushed", "a gritty, digital 808: folded, square-fuzzed and bit-crushed into a ghostly buzz", p); }
     { Patch p; p.an (0, "Triangle", 0.9).tight (0, 0.25).env (0, 0.004, 1.0, 1.0, 0.25).filt (0, "Low Pass 12", 260, 0.0).mono (80, true).sat (0.35, 0.6).stereo (1.0, true, 150.0).reverb (0.35, 0.75, 0.1, 0.0);
       add ("BASS", "Pressure Sub", "Sub Wave Ambient Clean", "a pure, steady sine sub with a touch of warmth for the very bottom", p); }
     { Patch p; p.an (0, "Saw", 0.8).uni (0, 7, 0.42, 1.0).an (1, "Saw", 0.6).uni (1, 5, 0.3, 1.0).tune (1, 0, 0, 7.0).sub ("Sine -1", 0.55).set ("sub_filtered", 0).filt (0, "MG Low 24", 900, 0.15, 0.2).env (0, 0.004, 1.0, 1.0, 0.18).mono (77, true).sat (0.45, 0.7).stereo (1.0, true, 140.0).reverb (0.35, 0.7, 0.1, 0.0);
@@ -195,92 +195,92 @@ static void addV24Bank (std::vector<Spec>& out)
       add ("PAD", "Grey Sky", "Pad Witch House Wave Muted", "a muted, overcast pad, heavy and low", p); }
     { Patch p; p.smp ("Choir Ahh", 0.8, true).set (ids::osc (0, "on"), 0).an (1, "Sine", 0.25).filt (0, "Low Pass 12", 5000, 0.05).env (0, 1.3, 1.0, 1.0, 3.0).voices (10).reverb (0.98, 0.45, 0.52, 50.0).delay ("1/4 D", 0.4, 0.16);
       add ("PAD", "Afterlife", "Pad Ambient Witch House Choir Sampled", "a real sung choir 'aah' in a vast space, calm and final", p); }
-    { Patch p; p.wt (0, "Saw To Square", 0.2, 0.65).uni (0, 9, 0.3, 1.0).lfo (0, "Sine", 0.07, 1.0).mod ("LFO 1", "Osc A WT Pos", 0.4).filt (0, "MG Low 24", 2600, 0.1).env (0, 0.5, 1.0, 1.0, 2.2).voices (10).reverb (0.93, 0.45, 0.44, 20.0).delay ("1/8 D", 0.3, 0.1);
-      add ("PAD", "Silk Horizon", "Pad Trance Wave Saw Morph", "a long, silky horizon that slowly morphs from saw to square", p); }
+    { Patch p; p.wt (0, "Even Harmonics", 0.5, 0.75).tune (0, 1).uni (0, 7, 0.22, 1.0).filt (0, "High Pass 12", 350, 0.05).lfo (0, "Sine", 0.07, 1.0).mod ("LFO 1", "Osc A WT Pos", 0.25).env (0, 0.6, 1.0, 1.0, 2.4).voices (10).chorus (0.2, 0.3, 0.2).reverb (0.94, 0.45, 0.45, 20.0).delay ("1/4 D", 0.3, 0.12);
+      add ("PAD", "Silk Horizon", "Pad Wave Ambient Airy High", "a high, silky horizon of soft even harmonics floating above everything", p); }
     { Patch p; p.smp ("Hat Closed", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9060906090609060", "1", "s", {}, "1/16", 16, 0.0, true).filt (0, "Band Pass", 9000, 0.1).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Eighth Hats", "Trap Hats Loop Straight", "straight trap eighths with accents on the beat", p); }
+      add ("DRUMS/PERCS", "Eighth Hats", "Trap Hats Loop Straight", "straight trap eighths with accents on the beat", p); }
     { Patch p; p.smp ("Hat Closed", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9575957595759575", "1", "s", { 2 }, "1/16", 16, 0.0, true).filt (0, "Low Pass 12", 9000, 0.1).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Sixteenth Hats", "Trap Hats Loop Sixteenths", "tight sixteenth hats with a natural accent pattern", p); }
+      add ("DRUMS/PERCS", "Sixteenth Hats", "Trap Hats Loop Sixteenths", "tight sixteenth hats with a natural accent pattern", p); }
     { Patch p; p.smp ("Hat Tight", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("967967967967", "1", "s", { 3 }, "1/16 T", 12, 0.0, true).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Triplet Run Hats", "Trap Hats Loop Triplets", "rolling sixteenth-triplet hats, the classic trap run", p); }
+      add ("DRUMS/PERCS", "Triplet Run Hats", "Trap Hats Loop Triplets", "rolling sixteenth-triplet hats, the classic trap run", p); }
     { Patch p; p.smp ("Hat Closed", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9070907090709999", "1111111111112234", "s", { -3 }, "1/16", 16, 0.0, true).filt (0, "High Pass 12", 6000, 0.1).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Roll Up Hats", "Trap Hats Loop Rolls", "steady hats that roll up into the next bar", p); }
+      add ("DRUMS/PERCS", "Roll Up Hats", "Trap Hats Loop Rolls", "steady hats that roll up into the next bar", p); }
     { Patch p; p.smp ("Hat Tight", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9696969696969696", "2", "s", { 5 }, "1/16", 16, 0.0, true).filt (0, "High Pass 12", 7000, 0.1).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Thirty-Second Rush", "Trap Hats Loop Rolls Fast", "nonstop thirty-second hats, nervous and fast", p); }
+      add ("DRUMS/PERCS", "Thirty-Second Rush", "Trap Hats Loop Rolls Fast", "nonstop thirty-second hats, nervous and fast", p); }
     { Patch p; p.smp ("Hat Metal", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9070970090709700", "1111211111112111", "s", {}, "1/16", 16, 0.15, true).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Bounce Hats", "Trap Hats Loop Bounce", "bouncy, syncopated hats with little rolls tucked in", p); }
+      add ("DRUMS/PERCS", "Bounce Hats", "Trap Hats Loop Bounce", "bouncy, syncopated hats with little rolls tucked in", p); }
     { Patch p; p.smp ("Shaker", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9030903390309333", "1", "s", {}, "1/16", 16, 0.1, true).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Ghost Note Hats", "Trap Hats Loop Ghost", "accented hats with quiet ghost notes in between", p); }
+      add ("DRUMS/PERCS", "Ghost Note Hats", "Trap Hats Loop Ghost", "accented hats with quiet ghost notes in between", p); }
     { Patch p; p.smp ("Hat Tight", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9000900090009999", "1111111111114444", "s", { 7 }, "1/16", 16, 0.0, true).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Machine Gun Hats", "Trap Hats Loop Rolls Burst", "sparse hats that end each bar in a machine-gun burst", p); }
+      add ("DRUMS/PERCS", "Machine Gun Hats", "Trap Hats Loop Rolls Burst", "sparse hats that end each bar in a machine-gun burst", p); }
     { Patch p; p.smp ("Hat Open", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9000700090007000", "1", "s", { -5 }, "1/16", 16, 0.3, true).reverb (0.4, 0.6, 0.12);
-      add ("DRUMS", "Lazy Hats", "Trap Wave Hats Loop Slow", "slow, laid-back hats with a heavy swing", p); }
+      add ("DRUMS/PERCS", "Lazy Hats", "Trap Wave Hats Loop Slow", "slow, laid-back hats with a heavy swing", p); }
     { Patch p; p.smp ("Hat Metal", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9090909099999999", "1111111122223333", "s", { 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 7, 9, 12 }, "1/16", 16, 0.0, true).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Pitch Climb Hats", "Trap Hats Loop Rolls Pitch", "a roll that climbs in pitch into the drop", p); }
+      add ("DRUMS/PERCS", "Pitch Climb Hats", "Trap Hats Loop Rolls Pitch", "a roll that climbs in pitch into the drop", p); }
     { Patch p; p.smp ("Hat Tight", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9999999990909090", "3333222211111111", "s", { 12, 10, 8, 6, 4, 2, 0, -2, 0, 0, 0, 0, 0, 0, 0, 0 }, "1/16", 16, 0.0, true).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Pitch Dive Hats", "Trap Hats Loop Rolls Pitch", "a roll that dives down in pitch, then settles into eighths", p); }
+      add ("DRUMS/PERCS", "Pitch Dive Hats", "Trap Hats Loop Rolls Pitch", "a roll that dives down in pitch, then settles into eighths", p); }
     { Patch p; p.smp ("Hat Closed", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9070907090709070", "1111111111111121", "s", { -4 }, "1/8", 16, 0.0, true).filt (0, "Low Pass 12", 8000, 0.2).reverb (0.4, 0.6, 0.1);
-      add ("DRUMS", "Half Time Hats", "Trap Wave Hats Loop Half Time", "half-time hats with one roll at the end of the phrase", p); }
+      add ("DRUMS/PERCS", "Half Time Hats", "Trap Wave Hats Loop Half Time", "half-time hats with one roll at the end of the phrase", p); }
     { Patch p; p.smp ("Hat Tight", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9575957595759575", "1", "s", { -3 }, "1/32", 16, 0.0, true).filt (0, "Low Pass 12", 6500, 0.1).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Double Time Hats", "Trap Hats Loop Double Time", "double-time hats for the hype parts", p); }
+      add ("DRUMS/PERCS", "Double Time Hats", "Trap Hats Loop Double Time", "double-time hats for the hype parts", p); }
     { Patch p; p.smp ("Hat Metal", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9050905090509959", "1111111111112311", "s", {}, "1/16", 16, 0.05, true).reverb (0.35, 0.6, 0.1);
-      add ("DRUMS", "Metal Hats", "Trap Witch House Hats Loop Metal", "metallic hats with a triplet flick at the end", p); }
+      add ("DRUMS/PERCS", "Metal Hats", "Trap Witch House Hats Loop Metal", "metallic hats with a triplet flick at the end", p); }
     { Patch p; p.smp ("Hat Closed", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9373937393739373", "1", "s", {}, "1/16", 16, 0.35, true).filt (0, "High Pass 12", 5000, 0.1).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Shuffle Hats", "Trap Garage Hats Loop Shuffle", "shuffled, swung hats that drag behind the beat", p); }
+      add ("DRUMS/PERCS", "Shuffle Hats", "Trap Garage Hats Loop Shuffle", "shuffled, swung hats that drag behind the beat", p); }
     { Patch p; p.smp ("Perc Tick", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9696969696969696", "1", "s", { 12, 0 }, "1/16", 16, 0.0, true).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Tick Tock Hats", "Trap Hats Loop Pitch", "hats alternating high and low like a clock", p); }
+      add ("DRUMS/PERCS", "Tick Tock Hats", "Trap Hats Loop Pitch", "hats alternating high and low like a clock", p); }
     { Patch p; p.smp ("Snare Trap", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("0000900000009099", "1111111111111134", "s", { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4 }, "1/16", 16, 0.0, true).reverb (0.45, 0.6, 0.12);
-      add ("DRUMS", "Stutter Snare", "Trap Snare Loop Rolls", "backbeat snares that stutter into the next bar", p); }
+      add ("DRUMS/PERCS", "Stutter Snare", "Trap Snare Loop Rolls", "backbeat snares that stutter into the next bar", p); }
     { Patch p; p.smp ("Snare Trap", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("3344556677889999", "2222333344444444", "s", { 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 7, 7, 9, 12 }, "1/16", 16, 0.0, true).reverb (0.5, 0.6, 0.14);
-      add ("DRUMS", "Snare Rush", "Trap Snare Loop Build", "a snare roll that speeds up and climbs for a build", p); }
+      add ("DRUMS/PERCS", "Snare Rush", "Trap Snare Loop Build", "a snare roll that speeds up and climbs for a build", p); }
     { Patch p; p.smp ("Clap", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("0000900000009030", "1", "s", {}, "1/16", 16, 0.0, true).reverb (0.55, 0.5, 0.18, 5.0);
-      add ("DRUMS", "Clap Backbeat", "Trap Clap Loop Backbeat", "claps on two and four with a quiet ghost", p); }
+      add ("DRUMS/PERCS", "Clap Backbeat", "Trap Clap Loop Backbeat", "claps on two and four with a quiet ghost", p); }
     { Patch p; p.smp ("Kick Punch", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9000000090090000", "1", "s", {}, "1/16", 16, 0.0, true).dist ("Soft Cubic", 0.3, 0.3).reverb (0.35, 0.65, 0.1, 0.0);
-      add ("DRUMS", "Bounce Kick", "Trap Kick Loop Bounce", "a bouncing trap kick pattern", p); }
+      add ("DRUMS/PERCS", "Bounce Kick", "Trap Kick Loop Bounce", "a bouncing trap kick pattern", p); }
     { Patch p; p.smp ("Hat Open", 0.8, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("0090009000900090", "1", "s", {}, "1/16", 16, 0.0, true).reverb (0.4, 0.6, 0.12);
-      add ("DRUMS", "Offbeat Open Hats", "Trance Garage Hats Loop Offbeat", "open hats on every offbeat, the driving pulse", p); }
+      add ("DRUMS/PERCS", "Offbeat Open Hats", "Trance Garage Hats Loop Offbeat", "open hats on every offbeat, the driving pulse", p); }
     { Patch p; p.smp ("Crash", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.7, 0.5, 0.15);
-      add ("PERCUSSION", "Big Crash", "Crash Cymbal Trap Wave", "a full, bright crash with a long wash", p); }
+      add ("DRUMS/PERCS", "Big Crash", "Crash Cymbal Trap Wave", "a full, bright crash with a long wash", p); }
     { Patch p; p.smp ("Crash", 0.85, false, -2).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 2.0).reverb (0.92, 0.4, 0.35, 20.0);
-      add ("PERCUSSION", "Wash Crash", "Crash Cymbal Ambient Wave", "a crash that melts into a huge, washy room", p); }
+      add ("DRUMS/PERCS", "Wash Crash", "Crash Cymbal Ambient Wave", "a crash that melts into a huge, washy room", p); }
     { Patch p; p.smp ("Crash", 0.85, false, 3).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).filt (0, "High Pass 12", 4000, 0.1).reverb (0.6, 0.5, 0.12);
-      add ("PERCUSSION", "Thin Crash", "Crash Cymbal Trap Bright", "a thin, sizzling crash with the low end cut away", p); }
+      add ("DRUMS/PERCS", "Thin Crash", "Crash Cymbal Trap Bright", "a thin, sizzling crash with the low end cut away", p); }
     { Patch p; p.smp ("Crash", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.2).env (0, 0.0005, 0.6, 0.0, 0.2).dist ("Fuzz", 0.4, 0.5).reverb (0.5, 0.5, 0.1);
-      add ("PERCUSSION", "Trash Crash", "Crash Cymbal Trap Distorted", "a short, trashy, distorted crash", p); }
+      add ("DRUMS/PERCS", "Trash Crash", "Crash Cymbal Trap Distorted", "a short, trashy, distorted crash", p); }
     { Patch p; p.smp ("Ride", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.6, 0.5, 0.1);
-      add ("PERCUSSION", "Ride Ping", "Ride Cymbal Trance", "a clean ride ping with a clear stick tone", p); }
+      add ("DRUMS/PERCS", "Ride Ping", "Ride Cymbal Trance", "a clean ride ping with a clear stick tone", p); }
     { Patch p; p.smp ("Ride", 0.85, false, -1).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 1.5).chorus (0.3, 0.3, 0.2).reverb (0.85, 0.45, 0.25);
-      add ("PERCUSSION", "Ride Wash", "Ride Cymbal Ambient", "a ride left to ring and wash out", p); }
+      add ("DRUMS/PERCS", "Ride Wash", "Ride Cymbal Ambient", "a ride left to ring and wash out", p); }
     { Patch p; p.smp ("Ride Bell", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.6, 0.5, 0.12);
-      add ("PERCUSSION", "Ride Bell", "Ride Bell Cymbal Trance", "the bright bell of a ride cymbal", p); }
+      add ("DRUMS/PERCS", "Ride Bell", "Ride Bell Cymbal Trance", "the bright bell of a ride cymbal", p); }
     { Patch p; p.smp ("Ride", 0.75, false).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9060906090609060", "1", "m", { 0, 0, 2, 0 }, "1/16", 16, 0.1, true).reverb (0.55, 0.5, 0.12);
-      add ("PERCUSSION", "Ride Groove", "Ride Cymbal Loop Trance Garage", "a steady ride pattern with bell accents (hold one key)", p); }
+      add ("DRUMS/PERCS", "Ride Groove", "Ride Cymbal Loop Trance Garage", "a steady ride pattern with bell accents (hold one key)", p); }
     { Patch p; p.smp ("Hat Open", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.4, 0.6, 0.1);
-      add ("PERCUSSION", "Open Hat", "Open Hat Trap Garage", "a classic open hat", p); }
-    { Patch p; p.smp ("Hat Open", 0.85, false, -2).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.8).reverb (0.7, 0.5, 0.2);
-      add ("PERCUSSION", "Open Hat Long", "Open Hat Trap Wave Long", "an open hat left to ring out into a room", p); }
+      add ("DRUMS/PERCS", "Open Hat", "Open Hat Trap Garage", "a classic open hat", p); }
+    { Patch p; p.smp ("Hat Open", 0.85, false, -6).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 1.2).filt (0, "Low Pass 12", 6000, 0.1).reverb (0.8, 0.6, 0.25);
+      add ("DRUMS/PERCS", "Open Hat Long", "Open Hat Trap Wave Long", "a lower open hat left to ring out into a dark room", p); }
     { Patch p; p.smp ("Hat Metal", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.4).reverb (0.6, 0.5, 0.15);
-      add ("PERCUSSION", "Open Hat Sizzle", "Open Hat Trap Witch House Metal", "a sizzling metallic open hat", p); }
+      add ("DRUMS/PERCS", "Open Hat Sizzle", "Open Hat Trap Witch House Metal", "a sizzling metallic open hat", p); }
     { Patch p; p.smp ("Rim", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.35, 0.65, 0.1);
-      add ("PERCUSSION", "Rimshot", "Rim Trap Garage", "a tight, woody rimshot", p); }
+      add ("DRUMS/PERCS", "Rimshot", "Rim Trap Garage", "a tight, woody rimshot", p); }
     { Patch p; p.smp ("Rim", 0.85, false, 4).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).delay ("1/8 D", 0.3, 0.15).reverb (0.55, 0.5, 0.2, 5.0);
-      add ("PERCUSSION", "Rim Room", "Rim Wave Garage Room", "a higher rimshot in a small, bright room with dotted echoes", p); }
+      add ("DRUMS/PERCS", "Rim Room", "Rim Wave Garage Room", "a higher rimshot in a small, bright room with dotted echoes", p); }
     { Patch p; p.smp ("Tom", 0.85, true).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("9595959595959595", "1", "s", { 12, 12, 10, 10, 7, 7, 5, 5, 3, 3, 0, 0, -2, -2, -5, -5 }, "1/16", 16, 0.0, true).trans (0.6, -0.5).reverb (0.45, 0.6, 0.1);
-      add ("PERCUSSION", "Tom Fill Down", "Tom Fill Loop Trap Trance", "a sixteenth-note tom fill running down from high to low (hold one key)", p); }
+      add ("DRUMS/PERCS", "Tom Fill Down", "Tom Fill Loop Trap Trance", "a sixteenth-note tom fill running down from high to low (hold one key)", p); }
     { Patch p; p.smp ("Tom", 0.85, true).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("959959959959", "1", "s", { 5, 3, 0, 5, 3, 0, -2, -4, -7, -2, -4, -7 }, "1/16 T", 12, 0.0, true).trans (0.6, -0.5).reverb (0.55, 0.6, 0.12);
-      add ("PERCUSSION", "Tom Fill Triplets", "Tom Fill Loop Trap", "a rolling triplet tom fill, high to low (hold one key)", p); }
+      add ("DRUMS/PERCS", "Tom Fill Triplets", "Tom Fill Loop Trap", "a rolling triplet tom fill, high to low (hold one key)", p); }
     { Patch p; p.smp ("Tom", 0.85, true).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 1.0, 1.0, 0.05).steps ("5566778899999999", "1111222233334444", "s", { 5, 5, 7, 7, 8, 8, 10, 10, 12, 12, 13, 13, 15, 15, 17, 17 }, "1/16", 16, 0.0, true).dist ("Soft Cubic", 0.3, 0.3).reverb (0.5, 0.5, 0.12);
-      add ("PERCUSSION", "Tom Rush", "Tom Fill Loop Trap Build", "toms speeding up into a build (hold one key)", p); }
+      add ("DRUMS/PERCS", "Tom Rush", "Tom Fill Loop Trap Build", "toms speeding up into a build (hold one key)", p); }
     { Patch p; p.smp ("Tom", 0.85, true, -5).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.5, 0.5, 0.12);
-      add ("PERCUSSION", "Low Tom", "Tom Trap Low", "a deep, round floor tom (plays in tune with the keyboard)", p); }
+      add ("DRUMS/PERCS", "Low Tom", "Tom Trap Low", "a deep, round floor tom (plays in tune with the keyboard)", p); }
     { Patch p; p.smp ("Tom", 0.85, true, 5).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.5, 0.5, 0.12);
-      add ("PERCUSSION", "High Tom", "Tom Trap High", "a tight, high rack tom (plays in tune with the keyboard)", p); }
+      add ("DRUMS/PERCS", "High Tom", "Tom Trap High", "a tight, high rack tom (plays in tune with the keyboard)", p); }
     { Patch p; p.smp ("Snare Trap", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).reverb (0.45, 0.55, 0.1);
-      add ("PERCUSSION", "Snare Crack", "Snare Trap Tight", "a tight, cracking trap snare", p); }
-    { Patch p; p.smp ("Snare", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 3.0).reverb (0.98, 0.2, 0.62, 15.0);
-      add ("PERCUSSION", "Snare Hall", "Snare Wave Ambient Hall", "a fat snare thrown into a long hall", p); }
+      add ("DRUMS/PERCS", "Snare Crack", "Snare Trap Tight", "a tight, cracking trap snare", p); }
+    { Patch p; p.smp ("Snare", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 4.0).reverb (0.99, 0.15, 0.7, 15.0);
+      add ("DRUMS/PERCS", "Snare Hall", "Snare Wave Ambient Hall", "a fat snare thrown into a long hall", p); }
     { Patch p; p.smp ("Clap", 0.85, false, 0).set (ids::osc (0, "on"), 0).set (ids::smpOn, 1).env (0, 0.0005, 3.0, 1.0, 0.05).chorus (0.5, 0.2, 0.2).reverb (0.55, 0.5, 0.18, 5.0);
-      add ("PERCUSSION", "Clap Stack", "Clap Trap Wave Layered", "a thick clap stack with a short room", p); }
+      add ("DRUMS/PERCS", "Clap Stack", "Clap Trap Wave Layered", "a thick clap stack with a short room", p); }
     { Patch p; p.noise ("White", 0.6).set (ids::osc (0, "on"), 0).filt (0, "Band Pass", 400, 0.5).env (0, 3.0, 0.5, 1.0, 1.0).env (1, 3.5, 0.1, 1.0, 0.5).mod ("ENV 2", "Filter 1 Cutoff", 0.9).reverb (0.85, 0.35, 0.4, 30.0).stereo (1.3, true, 150.0);
       add ("FX", "Sky Riser", "FX Riser Noise Build Trance", "white noise lifting through a band-pass over four bars", p); }
     { Patch p; p.an (0, "Saw", 0.7).uni (0, 9, 0.35, 1.0).filt (0, "MG Low 24", 500, 0.25).env (0, 2.5, 0.5, 1.0, 1.0).env (1, 3.5, 0.1, 1.0, 0.5).mod ("ENV 2", "Osc A Pitch", 0.6).mod ("ENV 2", "Filter 1 Cutoff", 0.8).reverb (0.85, 0.4, 0.35, 20.0).stereo (1.3, true, 150.0);

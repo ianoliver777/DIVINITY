@@ -62,7 +62,7 @@ void applySoundEngine2Finish (FactoryPreset& p)
 static void applyWarmth (FactoryPreset& p)
 {
     const auto& c = p.category;
-    if (c == "PERCUSSION" || c == "FX" || c == "HATS" || c == "PERCS" || c == "DRUMS" || p.tags.contains ("Signature") || p.tags.contains ("Barnacle")) return;   // signature sounds stay exactly as designed
+    if (c == "PERCUSSION" || c == "DRUMS/PERCS" || c == "FX" || c == "HATS" || c == "PERCS" || c == "DRUMS" || p.tags.contains ("Signature") || p.tags.contains ("Barnacle")) return;   // signature sounds stay exactly as designed
     auto value = [&p] (const juce::String& id) -> juce::var
     {
         juce::var v;
@@ -90,7 +90,7 @@ static void finishFactoryPreset (FactoryPreset& p)
         { "PAD", 1, "Bloom" }, { "TEXTURE", 1, "Abyss" }, { "SEQUENCE", 0, "Bloom" }, { "PERCUSSION", 2, "Collapse" }, { "FX", 3, "Abyss" },
         { "WAVE", 1, "Bloom" }, { "TRAP", 2, "Collapse" }, { "TECHNO", 0, "Ascension" }, { "DUBSTEP", 2, "Shatter" },
         { "GARAGE", 4, "Bloom" }, { "DARK GARAGE", 1, "Abyss" }, { "DNB", 2, "Shatter" }, { "CINEMATIC", 3, "Abyss" },
-        { "ARP/SEQUENCE", 0, "Bloom" }, { "ARP/SEQ", 0, "Bloom" }, { "HATS", 2, "Collapse" }, { "PERCS", 2, "Collapse" }, { "DRUMS", 2, "Collapse" } };
+        { "ARP/SEQUENCE", 0, "Bloom" }, { "ARP/SEQ", 0, "Bloom" }, { "HATS", 2, "Collapse" }, { "PERCS", 2, "Collapse" }, { "DRUMS", 2, "Collapse" }, { "DRUMS/PERCS", 2, "Collapse" } };
     for (auto& st : styles)
         if (p.category == st.cat)
         {
