@@ -40,6 +40,11 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.4.1
+- DRUMS and PERCUSSION are now one category: DRUMS/PERCS (42 presets).
+- Fixed: stepping through presets with the arrows no longer jumps from the leads back to the 808s.
+- All six 808s are properly distorted now, each with its own character: folded, tube + multiband, dark fuzz, diode slide, hard-clipped, crushed.
+
 NEW IN 2.4.0
 - A new factory library: 168 presets, 21 in each of eight categories: BASS, LEAD, SYNTH, ARP/SEQ, PAD, DRUMS, PERCUSSION, FX.
   Built for wave, witch house, trap, trance, garage and ambient (one click on the style tags in the BROWSER).

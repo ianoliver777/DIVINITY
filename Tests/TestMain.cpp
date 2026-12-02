@@ -275,7 +275,7 @@ static juce::String roleOf (const juce::String& cat, const juce::String& tags)
     static const juce::StringArray base { "REESE", "BASS", "LEAD", "SYNTH", "PAD", "TEXTURE", "SEQUENCE", "PERCUSSION", "FX" };
     if (base.contains (cat)) return cat;
     if (cat == "ARP/SEQUENCE" || cat == "ARP/SEQ") return "SEQUENCE";
-    if (cat == "HATS" || cat == "PERCS" || cat == "DRUMS") return "PERCUSSION";
+    if (cat == "HATS" || cat == "PERCS" || cat == "DRUMS" || cat == "DRUMS/PERCS") return "PERCUSSION";
     const auto t = juce::StringArray::fromTokens (tags, " ,", "");
     if (t.contains ("Loop")) return "PERCUSSION";
     if (t.contains ("FX")) return "FX";
@@ -293,7 +293,7 @@ static juce::StringArray claimFailures (DivinityProcessor& p, const FactoryPrese
                                         juce::String* verboseLine = nullptr)
 {
     const double sr = 48000;
-    const auto c = (fp.category == "ARP/SEQUENCE" || fp.category == "ARP/SEQ") ? juce::String ("SEQUENCE") : fp.category == "DRUMS" ? juce::String ("PERCUSSION") : fp.category;
+    const auto c = (fp.category == "ARP/SEQUENCE" || fp.category == "ARP/SEQ") ? juce::String ("SEQUENCE") : (fp.category == "DRUMS" || fp.category == "DRUMS/PERCS") ? juce::String ("PERCUSSION") : fp.category;
     const auto role = roleOf (fp.category, fp.tags);
     p.presets.applyFactoryPreset (fp);
     std::vector<Note> notes;
@@ -419,10 +419,10 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 21 }, { "LEAD", 21 }, { "SYNTH", 21 }, { "ARP/SEQ", 21 }, { "PAD", 21 }, { "DRUMS", 21 }, { "PERCUSSION", 21 }, { "FX", 21 } };
-    bool counts = perCat.size() == 8;
+    const std::pair<const char*, int> want[] = { { "BASS", 21 }, { "LEAD", 21 }, { "SYNTH", 21 }, { "ARP/SEQ", 21 }, { "PAD", 21 }, { "DRUMS/PERCS", 42 }, { "FX", 21 } };
+    bool counts = perCat.size() == 7;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 168 && counts, "168 factory presets, 21 in each of the 8 categories (" << (int) list.size() << ")");
+    CHECK (list.size() == 168 && counts, "168 factory presets: 21 per category, 42 in DRUMS/PERCS (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Witch House", "Trap", "Trance", "Garage", "Ambient" };   // 2.4.0: the six genres the bank is built for
@@ -1614,7 +1614,7 @@ static void testGuardianAngel (DivinityProcessor& p)
         // the 0.7 library is reachable by asking
         struct Ask { const char* q; const char* cat; const char* word; };
         const Ask asks[] = { { "dark wave pad please", "PAD", "" }, { "make a wave reese", "BASS", "Reese" },
-                             { "give me a saw lead", "LEAD", "Saw" }, { "trap hat loop", "DRUMS", "Hats" }, { "give me a riser", "FX", "Riser" } };
+                             { "give me a saw lead", "LEAD", "Saw" }, { "trap hat loop", "DRUMS/PERCS", "Hats" }, { "give me a riser", "FX", "Riser" } };
         int hits = 0;
         for (auto& a : asks) { brain.createSound (a.q); const bool ok = currentIs (a.cat, a.word); hits += ok; if (! ok) std::cout << "    \"" << a.q << "\" -> " << p.presets.getCurrentName() << "\n"; }
         CHECK (hits == 5, "Guardian Angel builds from the matching family of the bank (" << hits << "/5)");
@@ -1792,7 +1792,7 @@ static void testSoundEngine2 (DivinityProcessor& p)
         int missing = 0;
         for (auto& fp : createFactoryPresets())
         {
-            if (fp.category == "BASS" || fp.category == "DRUMS" || fp.category == "PERCUSSION") continue;
+            if (fp.category == "BASS" || fp.category == "DRUMS" || fp.category == "PERCUSSION" || fp.category == "DRUMS/PERCS") continue;
             bool wheel = false, touch = false;
             for (auto& [id, v] : fp.values) { wheel |= v.toString() == "Mod Wheel"; touch |= v.toString() == "Aftertouch"; }
             if (! (wheel && touch)) { ++missing; std::cout << "    no wheel/aftertouch: " << fp.name << "\n"; }

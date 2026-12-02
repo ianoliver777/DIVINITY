@@ -50,7 +50,7 @@ namespace
             { { "hide", "collapse", "go away", "smaller window", "minimi" },
               "Hit HIDE ANGEL next to the tabs and I'll tuck myself away; the window gets narrower. SHOW ANGEL brings me back whenever you need me." },
             { { "wave music", "neogrime", "grime", "eski", "barnacle" },
-              "DIVINITY ships with 168 factory presets, 21 in each of eight categories, built for wave, witch house, trap, trance, garage and ambient: BASS (reeses, 808s, subs), LEAD, SYNTH (soft keys, sharp plucks and stabs), ARP/SEQ (hold a chord), PAD, DRUMS (trap hat patterns, snare rolls, kicks and claps that lock to your tempo: just hold a key), PERCUSSION (crashes, rides, open hats, rims, toms and tom fills) and FX (risers, downlifters, impacts, sweeps, textures and hits). Open the BROWSER tab, or ask me for something like \"sliding 808\" or \"trap hat loop\"." },
+              "DIVINITY ships with 168 factory presets, 21 in each of six categories plus 42 in DRUMS/PERCS, built for wave, witch house, trap, trance, garage and ambient: BASS (reeses, 808s, subs), LEAD, SYNTH (soft keys, sharp plucks and stabs), ARP/SEQ (hold a chord), PAD, DRUMS/PERCS (trap hat patterns, snare rolls, kicks and claps that lock to your tempo - just hold a key - plus crashes, rides, open hats, rims, toms and tom fills) and FX (risers, downlifters, impacts, sweeps, textures and hits). Open the BROWSER tab, or ask me for something like \"sliding 808\" or \"trap hat loop\"." },
             { { "glide", "portamento", "legato", "slide" },
               "Set VOICES mode to LEGATO in LAB and raise GLIDE in the bottom bar: overlapping notes will slide instead of retriggering. 40-80 ms feels great on 808s and leads." },
             { { "cpu", "lag", "performance", "crackle" },
@@ -285,16 +285,16 @@ GuardianBrain::Reply GuardianBrain::createSound (const juce::String& raw)
         { { "short+808", "punchy+808" }, "BASS|Short Fuse 808;BASS|808", "punchy 808" },
         { { "ice bell", "icy+bell", "glass+bell" }, "LEAD|Ice Bell;SYNTH|Bell", "bell" },
         { { "music box", "lullaby" }, "ARP/SEQ|Music Box;SYNTH|Lullaby", "music box" },
-        { { " hat", "hats", "hi-hat", "hihat", "drum loop", "trap loop", "shaker" }, "DRUMS|Hats", "hat loop" },
-        { { "snare roll", "snare rush", "build roll" }, "DRUMS|Snare Rush", "snare roll" },
-        { { "kick" }, "DRUMS|Kick", "kick pattern" },
-        { { "clap", "snap" }, "DRUMS|Clap;PERCUSSION|Clap", "claps" },
-        { { "snare" }, "PERCUSSION|Snare;DRUMS|Snare", "snare" },
-        { { "crash", "cymbal" }, "PERCUSSION|Crash", "crash" },
-        { { "ride" }, "PERCUSSION|Ride", "ride" },
-        { { "tom", "fill" }, "PERCUSSION|Tom Fill;PERCUSSION|Tom", "tom fill" },
-        { { "open hat" }, "PERCUSSION|Open Hat", "open hat" },
-        { { " rim", "rims", "perc" }, "PERCUSSION|Rimshot;PERCUSSION|Rim", "rimshot" },
+        { { " hat", "hats", "hi-hat", "hihat", "drum loop", "trap loop", "shaker" }, "DRUMS/PERCS|Hats", "hat loop" },
+        { { "snare roll", "snare rush", "build roll" }, "DRUMS/PERCS|Snare Rush", "snare roll" },
+        { { "kick" }, "DRUMS/PERCS|Kick", "kick pattern" },
+        { { "clap", "snap" }, "DRUMS/PERCS|Clap;DRUMS/PERCS|Clap", "claps" },
+        { { "snare" }, "DRUMS/PERCS|Snare;DRUMS/PERCS|Snare", "snare" },
+        { { "crash", "cymbal" }, "DRUMS/PERCS|Crash", "crash" },
+        { { "ride" }, "DRUMS/PERCS|Ride", "ride" },
+        { { "tom", "fill" }, "DRUMS/PERCS|Tom Fill;DRUMS/PERCS|Tom", "tom fill" },
+        { { "open hat" }, "DRUMS/PERCS|Open Hat", "open hat" },
+        { { " rim", "rims", "perc" }, "DRUMS/PERCS|Rimshot;DRUMS/PERCS|Rim", "rimshot" },
         { { "downlifter", "down lifter", "fall", "downsweep" }, "FX|Downlifter;FX|Downsweep", "downlifter" },
         { { "white noise", "noise pattern", "noise burst", "static" }, "FX|Static;FX|Noise Wash", "noise burst" },
         { { "transition", "sweep", "whoosh", "upsweep" }, "FX|Upsweep;FX|Downsweep", "transition" },
@@ -303,7 +303,7 @@ GuardianBrain::Reply GuardianBrain::createSound (const juce::String& raw)
         { { "zap", "laser" }, "FX|Laser Zap", "zap" },
         { { "screech", "scream", "sync lead" }, "LEAD|Shard;LEAD|Angel Wire", "sync lead" },
         { { "reverse", "swell" }, "FX|Reverse Swell;FX|Cymbal Swell", "reverse swell" },
-        { { "glitch", "stutter" }, "FX|Static Burst;DRUMS|Stutter", "glitch" },
+        { { "glitch", "stutter" }, "FX|Static Burst;DRUMS/PERCS|Stutter", "glitch" },
         { { "rain", "wind", "vinyl", "foley", "tape hiss" }, "FX|Rain;FX|Vinyl;FX|Wind", "atmosphere" },
         { { "talking", "yoi", "vowel" }, "LEAD|Velvet Voice", "vowel lead" },
         { { "arp", "sequence", "sequencer" }, "ARP/SEQ|Arp;ARP/SEQ|Steps", "arp" },
@@ -356,7 +356,8 @@ GuardianBrain::Reply GuardianBrain::createSound (const juce::String& raw)
     {
         if (c == "REESE") return juce::String ("BASS");
         if (c == "TEXTURE") return juce::String ("FX");
-        if (c == "SEQUENCE" || c == "ARP/SEQUENCE") return juce::String ("ARP/SEQ");   // 2.4.0: PAD and PERCUSSION are categories again
+        if (c == "SEQUENCE" || c == "ARP/SEQUENCE") return juce::String ("ARP/SEQ");   // 2.4.0: PAD is a category again
+        if (c == "PERCUSSION" || c == "DRUMS") return juce::String ("DRUMS/PERCS");   // 2.4.1
         return c;
     };
     for (auto& alt : juce::StringArray::fromTokens (base->preset, ";", ""))

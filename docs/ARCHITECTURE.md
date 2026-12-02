@@ -117,6 +117,11 @@ Granular engine → Sample engine → Spectral engine (STFT, latency reported) �
 ### Guardian Angel (v0.3.0)
 - Fully offline. Answers questions from a knowledge base + every parameter's help text; builds sounds from plain-English descriptions (type + vibe words → factory base + SOUL/macro/mod adjustments); suggests one idea at a time with one-click DO IT; musically-safe randomiser (all outputs tested audible, finite and under the ceiling); explain mode (click any control); "make it brighter / wider / grittier..." tweaks. Every change is undoable.
 
+### v2.4.1
+- DRUMS + PERCUSSION -> one "DRUMS/PERCS" category (editor, browser, legacy map incl. DRUMS / PERCUSSION / HATS / PERCS, Guardian table, finishing passes, tests: 7 categories, 42 in DRUMS/PERCS).
+- addLibraryV7 stable-sorts the specs by category (BASS, LEAD, SYNTH, ARP/SEQ, PAD, DRUMS/PERCS, FX). The kept saw leads sat between the BB reeses and the 808s, so previous / next in ALL (which follows list order) jumped LEAD -> BASS.
+- 808s: Sine Fold, Tube + OTT, Fuzz + LP 480 Hz, Diode + saw layer + mid boost, Hard Clip, fold + Square Fuzz + crush; pitch drops 0.12-0.38. Silk Horizon redesigned (airy even-harmonic pad) to clear its neighbours.
+
 ### v2.4.0 (168-preset library, 8 categories, drum kit)
 - Categories BASS, LEAD, SYNTH, ARP/SEQ, PAD, DRUMS, PERCUSSION, FX (editor save menu, browser tiles, Guardian routing table, legacy mapping: SEQUENCE / ARP/SEQUENCE -> ARP/SEQ, PERCS -> PERCUSSION, AMBIENT / CINEMATIC -> PAD). Style chips: WAVE, WITCH HOUSE, TRAP, TRANCE, GARAGE, AMBIENT.
 - Bank: work/v24/bank_*.py -> gen_v24.py -> FactoryPresetsV24.inc (addV24Bank, hand-written Patch chains); kept: the six Serum conversions (renamed, glide 80-218 ms, Mono), BARNACLE BOI DIRTY REESE (glide 100 ms) and the three saw leads from the matched bank (still pinned to Divine 4.0). V20Extras is no longer called.

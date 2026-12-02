@@ -222,6 +222,14 @@ void addLibraryV7 (std::vector<FactoryPreset>& list)
     addBBBank (specs);
     addMatchedBank (specs);
     addV24Bank (specs);
+    // 2.4.1: keep the library in category order, so previous / next (and the browser) walk BASS -> LEAD -> ... -> FX
+    // without jumping back (the kept saw leads used to sit between the reeses and the 808s)
+    static const juce::StringArray catOrder { "BASS", "LEAD", "SYNTH", "ARP/SEQ", "PAD", "DRUMS/PERCS", "FX" };
+    std::stable_sort (specs.begin(), specs.end(), [] (const Spec& a, const Spec& b)
+    {
+        auto rank = [] (const juce::String& c) { const int i = catOrder.indexOf (c); return i < 0 ? catOrder.size() : i; };
+        return rank (a.category) < rank (b.category);
+    });
     for (auto& s : specs) list.push_back (toFactoryPreset (s, levelTrim (s.name)));
 }
 

@@ -62,7 +62,7 @@ void PresetManager::rescan()
                 {
                     static const std::pair<const char*, const char*> legacy[] = {
                         { "REESE", "BASS" }, { "TEXTURE", "FX" }, { "SEQUENCE", "ARP/SEQ" }, { "ARP/SEQUENCE", "ARP/SEQ" },   // 2.4.0: 8 categories
-                        { "HATS", "DRUMS" }, { "PERCS", "PERCUSSION" }, { "WAVE", "SYNTH" }, { "TRAP", "BASS" }, { "TECHNO", "SYNTH" },
+                        { "HATS", "DRUMS/PERCS" }, { "PERCS", "DRUMS/PERCS" }, { "DRUMS", "DRUMS/PERCS" }, { "PERCUSSION", "DRUMS/PERCS" }, { "WAVE", "SYNTH" }, { "TRAP", "BASS" }, { "TECHNO", "SYNTH" },
                         { "DUBSTEP", "BASS" }, { "GARAGE", "SYNTH" }, { "DARK GARAGE", "SYNTH" }, { "DNB", "BASS" }, { "CINEMATIC", "PAD" },
                         { "TRANCE", "SYNTH" }, { "AMBIENT", "PAD" }, { "WITCH HOUSE", "SYNTH" } };
                     for (auto& [from, to] : legacy)
