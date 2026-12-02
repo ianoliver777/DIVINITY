@@ -89,7 +89,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "BARNACLE BOI DIRTY REESE", "Signature Barnacle Boi Wave Garage Reese Dirty Wide", "barnacle boi's dirty reese, matched to his Serum bounce", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -134,7 +135,7 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("dist_drive", 0.642441748728952)
             .set ("dist_mix", 0.8079103518801104)
             .set ("stereo_on", 1.0)
-            .set ("stereo_width", 1.811068020332865)
+            .set ("stereo_width", 1.2)
             .set ("stereo_monobass", 1.0)
             .set ("stereo_monofreq", 50.0)
             .set ("eq_on", 1.0)
@@ -188,7 +189,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "BARNACLE BOI REESE STAB", "Signature Barnacle Boi Wave Garage Reese Stab Wide", "barnacle boi's reese stab, matched to his bounce", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -262,7 +264,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "BASIC REESE", "Signature Barnacle Boi Wave Garage Reese", "barnacle boi's basic reese, matched to his bounce", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -351,7 +354,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "GARAGE REESE", "Signature Barnacle Boi Garage UKG Reese Mono Deep", "barnacle boi's garage reese: deep and mono, matched to his bounce", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -448,7 +452,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "POWERFUL REESE", "Signature Barnacle Boi Wave Dubstep Reese Heavy Wide", "barnacle boi's powerful reese, matched to his bounce", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -547,7 +552,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "WIDE REESE", "Signature Barnacle Boi Wave Witch House Reese Wide", "barnacle boi's wide reese, matched to his bounce", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -616,7 +622,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("LEAD", "SAW LEAD", "Signature Barnacle Boi Wave Garage Lead Saw Bright", "barnacle boi's saw lead, matched to his bounce", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -698,7 +705,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Basic Reese Deep", "Signature Barnacle Boi Reese Wave Garage Deep", "the basic reese with the filter pulled down: rounder and deeper", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -780,7 +788,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Basic Reese Bright", "Signature Barnacle Boi Reese Wave Garage Bright", "the basic reese opened up: more bite and buzz", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -869,7 +878,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Garage Reese Deep", "Signature Barnacle Boi Reese Garage UKG Deep", "the garage reese with the filter pulled down: rounder and deeper", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -958,7 +968,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Garage Reese Bright", "Signature Barnacle Boi Reese Garage UKG Bright", "the garage reese opened up: more bite and buzz", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1047,7 +1058,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Garage Reese Motion", "Signature Barnacle Boi Reese Garage UKG Moving", "the garage reese with a slow filter sweep", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1144,7 +1156,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Powerful Reese Deep", "Signature Barnacle Boi Reese Wave Dubstep Deep", "the powerful reese with the filter pulled down: rounder and deeper", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1241,7 +1254,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Powerful Reese Bright", "Signature Barnacle Boi Reese Wave Dubstep Bright", "the powerful reese opened up: more bite and buzz", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1338,7 +1352,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Powerful Reese Motion", "Signature Barnacle Boi Reese Wave Dubstep Moving", "the powerful reese with a slow filter sweep", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1437,7 +1452,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Wide Reese Deep", "Signature Barnacle Boi Reese Wave Witch House Deep", "the wide reese with the filter pulled down: rounder and deeper", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1536,7 +1552,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Wide Reese Bright", "Signature Barnacle Boi Reese Wave Witch House Bright", "the wide reese opened up: more bite and buzz", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1635,7 +1652,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Wide Reese Motion", "Signature Barnacle Boi Reese Wave Witch House Moving", "the wide reese with a slow filter sweep", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1680,7 +1698,7 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("dist_drive", 0.642441748728952)
             .set ("dist_mix", 0.8079103518801104)
             .set ("stereo_on", 1.0)
-            .set ("stereo_width", 1.811068020332865)
+            .set ("stereo_width", 1.2)
             .set ("stereo_monobass", 1.0)
             .set ("stereo_monofreq", 50.0)
             .set ("eq_on", 1.0)
@@ -1734,7 +1752,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("BASS", "Reese Stab Deep", "Signature Barnacle Boi Reese Wave Garage Deep", "the reese stab with the filter pulled down: rounder and deeper", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1811,7 +1830,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("LEAD", "Saw Lead Soft", "Barnacle Boi Wave Garage Lead Saw Soft", "the saw lead, softened and put in a room", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1880,7 +1900,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("LEAD", "Saw Pluck Lead", "Barnacle Boi Wave Garage Lead Pluck Saw", "the saw lead as a snappy pluck", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -1957,7 +1978,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("lfo4_sync", 0.0)
             .choice ("mod8_src", "LFO 4")
             .choice ("mod8_dst", "Filter 1 Cutoff")
-            .set ("mod8_amt", 0.04);
+            .set ("mod8_amt", 0.04)
+            .set ("stereo_spread", 0.9);
       add ("SYNTH", "Saw Chord Stack", "Barnacle Boi Wave Garage Chords Saw Lush", "the saw lead as lush poly chords", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -2034,7 +2056,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("lfo4_sync", 0.0)
             .choice ("mod8_src", "LFO 4")
             .choice ("mod8_dst", "Filter 1 Cutoff")
-            .set ("mod8_amt", 0.04);
+            .set ("mod8_amt", 0.04)
+            .set ("stereo_spread", 0.9);
       add ("SYNTH", "Wide Saw Pad", "Barnacle Boi Wave Witch House Pad Saw Lush Wide", "a slow, wide pad built from the saw lead", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -2111,7 +2134,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("SYNTH", "Saw Stab", "Barnacle Boi Garage UKG Stab Saw Chords", "a short garage chord stab from the saw lead", p); }
 
     { Patch p; p.set ("vel_sens", 0.0)
@@ -2211,7 +2235,8 @@ static void addMatchedBank (std::vector<Spec>& out)
             .set ("chorus_on", 1.0)
             .set ("chorus_rate", 0.18)
             .set ("chorus_depth", 0.28)
-            .set ("chorus_mix", 0.16);
+            .set ("chorus_mix", 0.16)
+            .set ("stereo_spread", 0.9);
       add ("SYNTH", "Wide Haze Pad", "Barnacle Boi Wave Witch House Pad Lush", "the wide reese two octaves up as a slow pad", p); }
 
 }

@@ -64,7 +64,8 @@ namespace fxids
     inline const juce::String ringOn = "ring_on", ringFreq = "ring_freq", ringMix = "ring_mix";
     inline const juce::String fshiftOn = "fshift_on", fshiftShift = "fshift_shift", fshiftMix = "fshift_mix";
     inline const juce::String stereoOn = "stereo_on", stereoWidth = "stereo_width", stereoPan = "stereo_pan",
-                              stereoMonoBass = "stereo_monobass", stereoMonoFreq = "stereo_monofreq", stereoGain = "stereo_gain";
+                              stereoMonoBass = "stereo_monobass", stereoMonoFreq = "stereo_monofreq", stereoGain = "stereo_gain",
+                              stereoSpread = "stereo_spread";   // 2.2.2
 }
 
 } // namespace divinity

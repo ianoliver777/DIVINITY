@@ -305,6 +305,16 @@ static void addVersion07Parameters (juce::AudioProcessorValueTreeState::Paramete
 //==============================================================================
 /** 0.8.0: oscillator WARP (sync / FM / AM / phase warps), MPE, quality. Appended after everything else. */
 /** 1.0: per-segment envelope curves, drawable LFOs, a detailed multiband. Appended, defaults = old sound. */
+/** 2.2.2: stereo SPREAD (decorrelated width from the centre). Appended after everything else. */
+static void addVersion22Parameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
+{
+    auto g = std::make_unique<juce::AudioProcessorParameterGroup> ("v22", "2.2", "|");
+    g->addChild (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { fxids::stereoSpread, 1 }, "Stereo Spread",
+                     juce::NormalisableRange<float> (0.0f, 1.0f), 0.0f,
+                     juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; })));
+    layout.add (std::move (g));
+}
+
 static void addVersion13Parameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
 {
     // 1.3 parametric EQ: on / type for all 8 bands, Q for the shelves, freq / gain / Q for bands 4-8
@@ -595,6 +605,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addVersion08Parameters (layout);
     addVersion10Parameters (layout);
     addVersion13Parameters (layout);
+    addVersion22Parameters (layout);
     return layout;
 }
 

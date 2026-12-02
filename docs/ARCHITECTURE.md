@@ -117,6 +117,10 @@ Granular engine → Sample engine → Spectral engine (STFT, latency reported) �
 ### Guardian Angel (v0.3.0)
 - Fully offline. Answers questions from a knowledge base + every parameter's help text; builds sounds from plain-English descriptions (type + vibe words → factory base + SOUL/macro/mod adjustments); suggests one idea at a time with one-click DO IT; musically-safe randomiser (all outputs tested audible, finite and under the ceiling); explain mode (click any control); "make it brighter / wider / grittier..." tweaks. Every change is undoable.
 
+### v2.2.2 (stereo spread)
+- New param `stereo_spread` (0-1, appended in addVersion22Parameters). StereoModule: mid above 250 Hz (LR split) -> 0.45 x (250 Hz-3 kHz) + 1.15 x (above 3 kHz) -> four Schroeder allpass diffusers (1.31 / 2.07 / 3.19 / 4.43 ms, g 0.6) -> added to the side. Only the side changes, so the mono sum is untouched (measured -40..-120 dB residual = render noise).
+- Matched bank: spread 0.9; the stab's M/S width capped at 1.2 (it measured negative L/R correlation). Air correlation 8-16 kHz on dirty / basic: 0.09 / 0.26 (bounces 0.12 / 0.03; 2.2.1 0.39 / 0.56).
+
 ### v2.2.1 (low-end width)
 - Matched bank: mono-bass crossover 80 -> 50 Hz. With the Divine 4.0 anchor already keeping the fundamental mono, the 80 Hz crossover folded the 2nd-4th harmonics of C1 reeses to mono (side 60-150 Hz ~-17 dB vs ~-1 dB in the bounces). Now within 1-4 dB of the bounces from 60 Hz up; tone unchanged.
 

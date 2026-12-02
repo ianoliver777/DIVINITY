@@ -825,16 +825,29 @@ namespace
     {
     public:
         explicit StereoModule (juce::AudioProcessorValueTreeState& s)
-            : FxModule (s, stereoOn), width (p (stereoWidth)), pan (p (stereoPan)), mono (p (stereoMonoBass)), monoFreq (p (stereoMonoFreq)), gain (p (stereoGain)) {}
+            : FxModule (s, stereoOn), width (p (stereoWidth)), pan (p (stereoPan)), mono (p (stereoMonoBass)), monoFreq (p (stereoMonoFreq)), gain (p (stereoGain)), spread (p (stereoSpread)) {}
         void prepare (double sr, int maxBlock) override
         {
             split.prepare ({ sr, (juce::uint32) maxBlock, 2 });
-            for (auto* sv : { &widthS, &panS, &gainS }) sv->reset (sr, 0.03);
+            spreadSplit.prepare ({ sr, (juce::uint32) maxBlock, 1 });
+            spreadSplit.setCutoffFrequency (250.0f);
+            airSplit.prepare ({ sr, (juce::uint32) maxBlock, 1 });
+            airSplit.setCutoffFrequency (3000.0f);
+            // decorrelator: short Schroeder allpass diffusers (flat magnitude, phase scrambled at every frequency), like a stereo imager
+            static constexpr double ms[kAp] = { 1.31, 2.07, 3.19, 4.43 };
+            for (int i = 0; i < kAp; ++i)
+            {
+                apLen[i] = juce::jmax (1, (int) std::lround (ms[i] * 0.001 * sr));
+                apBuf[i].assign ((size_t) apLen[i], 0.0f); apPos[i] = 0;
+            }
+            for (auto* sv : { &widthS, &panS, &gainS, &spreadS }) sv->reset (sr, 0.03);
             reset();
         }
         void reset() override
         {
-            split.reset();
+            split.reset(); spreadSplit.reset(); airSplit.reset();
+            for (auto& b : apBuf) std::fill (b.begin(), b.end(), 0.0f);
+            spreadS.setCurrentAndTargetValue (spread->load());
             widthS.setCurrentAndTargetValue (width->load()); panS.setCurrentAndTargetValue (pan->load());
             gainS.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (gain->load()));
         }
@@ -855,7 +868,23 @@ namespace
                     const float m = 0.5f * (ll + rl);
                     l = m + lh; r = m + rh;
                 }
-                const float w = widthS.getNextValue(), mid = 0.5f * (l + r), side = 0.5f * (l - r) * w;
+                float w = widthS.getNextValue(), mid = 0.5f * (l + r), side = 0.5f * (l - r) * w;
+                const float sp = spreadS.getNextValue();
+                if (sp > 1.0e-4f)
+                {
+                    // SPREAD: decorrelated copy of the mid (above 250 Hz) added to the side. Mono sum is untouched.
+                    // mids (250 Hz - 3 kHz) gently, air (above 3 kHz) fully: unison mids are usually wide already, tops are not
+                    float lo, hi, mh, hh; spreadSplit.processSample (0, mid, lo, hi); airSplit.processSample (0, hi, mh, hh);
+                    float y = 0.45f * mh + 1.15f * hh;
+                    for (int i = 0; i < kAp; ++i)
+                    {
+                        if (apBuf[i].empty()) break;
+                        float& d = apBuf[i][(size_t) apPos[i]];
+                        const float v = y + 0.6f * d, o = d - 0.6f * v;
+                        d = v; if (++apPos[i] >= apLen[i]) apPos[i] = 0; y = o;
+                    }
+                    side += sp * y;
+                }
                 l = mid + side; r = mid - side;
                 const float pp = panS.getNextValue(), g = gainS.getNextValue();
                 L[s] = l * juce::jmin (1.0f, 1.0f - pp) * g;
@@ -863,9 +892,11 @@ namespace
             }
         }
     private:
-        std::atomic<float> *width, *pan, *mono, *monoFreq, *gain;
-        juce::dsp::LinkwitzRileyFilter<float> split;
-        juce::SmoothedValue<float> widthS, panS, gainS;
+        std::atomic<float> *width, *pan, *mono, *monoFreq, *gain, *spread;
+        juce::dsp::LinkwitzRileyFilter<float> split, spreadSplit, airSplit;
+        juce::SmoothedValue<float> widthS, panS, gainS, spreadS;
+        static constexpr int kAp = 4;
+        std::vector<float> apBuf[kAp]; int apLen[kAp] {}, apPos[kAp] {};
     };
 }
 

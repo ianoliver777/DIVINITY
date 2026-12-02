@@ -44,8 +44,8 @@ const std::vector<FxDef>& fxCatalog()
           { { ids::dlyFeedback, "Feedback" }, { ids::dlyMix, "Mix" }, { ids::dlyTone, "Tone" } }, { ids::dlyDiv }, { { ids::dlyPingPong, "PING-PONG" } } },
         { "reverb", "Reverb", "A dense, modulated stereo space: early reflections into a smooth, non-metallic tail, from small rooms to endless halls.", ids::revOn,
           { { ids::revPredelay, "Pre-Delay" }, { ids::revSize, "Size" }, { ids::revDamp, "Damping" }, { ids::revWidth, "Width" }, { ids::revMix, "Mix" } }, {}, {} },
-        { "stereo", "Stereo", "Width, pan, mono-bass and gain: the final polish before the limiter.", stereoOn,
-          { { stereoWidth, "Width" }, { stereoPan, "Pan", true }, { stereoMonoFreq, "Mono Below" }, { stereoGain, "Gain", true } }, {}, { { stereoMonoBass, "MONO BASS" } } },
+        { "stereo", "Stereo", "Width, spread, pan, mono-bass and gain: the final polish before the limiter.", stereoOn,
+          { { stereoWidth, "Width" }, { stereoSpread, "Spread" }, { stereoPan, "Pan", true }, { stereoMonoFreq, "Mono Below" }, { stereoGain, "Gain", true } }, {}, { { stereoMonoBass, "MONO BASS" } } },
     };
     return c;
 }
@@ -225,7 +225,8 @@ juce::String fxHelpText (const juce::String& id)
         { ringFreq, "Ring Mod Frequency: the carrier. Low = tremolo-like, high = metallic and bell-like." }, { ringMix, "Ring Mod Mix." },
         { fshiftShift, "Frequency Shift: moves every partial by the same Hz. Small values beat and swirl, large values go alien." },
         { fshiftMix, "Freq Shifter Mix." },
-        { stereoWidth, "Stereo Width: 0% mono, 100% unchanged, 200% extra wide." }, { stereoPan, "Stereo Pan." },
+        { stereoWidth, "Stereo Width: 0% mono, 100% unchanged, 200% extra wide." },
+        { stereoSpread, "Stereo Spread: creates new width from the centre (a decorrelated copy of the mids and highs goes to the sides, like a pro stereo imager). Folds back to mono perfectly, and the bass under 250 Hz is never touched." }, { stereoPan, "Stereo Pan." },
         { stereoMonoBass, "Mono Bass: keeps everything below the Mono Below frequency centred for a solid low end." },
         { stereoMonoFreq, "Mono Below: the frequency under which Mono Bass collapses to mono." }, { stereoGain, "Stereo Gain: output trim before the limiter." },
     };
