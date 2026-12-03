@@ -474,9 +474,16 @@ juce::Rectangle<int> DivinityLookAndFeel::getTooltipBounds (const juce::String& 
 
 void DivinityLookAndFeel::drawCallOutBoxBackground (juce::CallOutBox&, juce::Graphics& g, const juce::Path& path, juce::Image&)
 {
-    g.setColour (juce::Colour (0xf4071117));
+    // same glass panel as the CREATE cards: soft drop shadow, light-from-above body, bright top rim, teal halo
+    const auto b = path.getBounds();
+    juce::DropShadow (juce::Colours::black.withAlpha (colours::isNightMode() ? 0.55f : 0.22f), 18, { 0, 6 }).drawForPath (g, path);
+    g.setColour (colours::accent.withAlpha (0.10f));
+    g.strokePath (path, juce::PathStrokeType (4.0f));
+    juce::ColourGradient body (colours::panelTop, b.getX(), b.getY(), colours::panelBottom, b.getX(), b.getY() + juce::jmin (b.getHeight(), 240.0f), false);
+    g.setGradientFill (body);
     g.fillPath (path);
-    g.setColour (colours::borderBright);
+    juce::ColourGradient rim (colours::panelRimTop, b.getX(), b.getY(), colours::panelRimBottom, b.getX(), b.getY() + juce::jmin (b.getHeight(), 110.0f), false);
+    g.setGradientFill (rim);
     g.strokePath (path, juce::PathStrokeType (1.0f));
 }
 

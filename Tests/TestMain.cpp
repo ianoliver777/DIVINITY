@@ -2308,6 +2308,48 @@ int main (int argc, char** argv)
         w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples());
         return 0;
     }
+    if (argc > 4 && juce::String (argv[2]) == "--adshot")
+    {
+        // <out> --adshot <out.png> <TAB> [preset name] [angel 0/1] [scale]: night-mode editor snapshot for promo material
+        juce::ScopedJuceInitialiser_GUI gui;
+        auto pp = std::make_unique<DivinityProcessor>(); auto& p = *pp;
+        p.prepareToPlay (48000, 512);
+        if (argc > 5 && juce::String (argv[5]).isNotEmpty())
+        {
+            const auto& ps = p.presets.getPresets();
+            for (int k = 0; k < ps.size(); ++k) if (ps[k].isFactory && ps[k].name == juce::String (argv[5])) { p.presets.loadPreset (k); break; }
+        }
+        p.uiWorkspace = juce::String (argv[4]);
+        p.uiAngelOpen = argc > 6 && juce::String (argv[6]) == "1";
+        std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+        ed->setSize (DivinityEditor::kBaseWidth + (p.uiAngelOpen ? 262 : 0), DivinityEditor::kBaseHeight);
+        ed->setVisible (true);
+        if (auto* de = dynamic_cast<DivinityEditor*> (ed.get())) de->setNightMode (! (argc > 8 && juce::String (argv[8]).contains ("day")));
+        for (int i = 0; i < 8; ++i)
+        {
+            render (p, 48000, 512, 0.15, { { 0.0, 1.0, 48, 0.8f }, { 0.0, 1.0, 55, 0.8f }, { 0.0, 1.0, 60, 0.8f } });
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (50);
+        }
+        if (argc > 8 && juce::String (argv[8]).contains ("more"))   // open OSC A's "More oscillator settings" popover
+        {
+            std::function<juce::Button* (juce::Component&)> find = [&] (juce::Component& c) -> juce::Button*
+            {
+                if (auto* b = dynamic_cast<juce::Button*> (&c))
+                    if (b->isVisible() && b->getTooltip().startsWith ("More oscillator settings")) return b;
+                for (auto* ch : c.getChildren()) if (auto* r = find (*ch)) return r;
+                return nullptr;
+            };
+            if (auto* b = find (*ed)) b->triggerClick();
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (15);
+        }
+        const float sc = argc > 7 ? juce::String (argv[7]).getFloatValue() : 2.0f;
+        auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, sc);
+        const juce::File out { juce::String (argv[3]) }; out.deleteFile();
+        juce::FileOutputStream os (out);
+        juce::PNGImageFormat().writeImageToStream (img, os);
+        if (auto* de = dynamic_cast<DivinityEditor*> (ed.get())) de->setNightMode (false);
+        return 0;
+    }
     if (argc > 5 && juce::String (argv[2]) == "--renderpreset")
     {
         // <out> --renderpreset <factory preset name> <out.wav> <note> [seconds] [hold] [velocity]: renders the shipped preset

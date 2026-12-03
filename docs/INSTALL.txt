@@ -40,6 +40,10 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.4.3
+- Oscillator LEVEL is now a knob in the main row, next to OCTAVE / SEMI / UNISON etc.
+- The "More oscillator settings" window is redesigned to match the rest of DIVINITY (and follows night / day mode).
+
 NEW IN 2.4.2
 - BARNACLE BOI DIRTY REESE removed from the factory library (BASS now has 20 presets).
 

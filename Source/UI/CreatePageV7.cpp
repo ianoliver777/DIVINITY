@@ -317,30 +317,65 @@ namespace
     };
 
     /** Deep settings shown in a callout ("..." on the oscillator). */
+    /** "More oscillator settings": a popover styled like the rest of the CREATE page (panel header + chip,
+        knob row with value readouts, glass toggle), drawn inside the editor so it follows day / night mode. */
     class OscDeepCallout : public juce::Component
     {
     public:
-        OscDeepCallout (APVTS& s, int i)
+        OscDeepCallout (APVTS& s, int i) : index (i)
         {
-            knobs.add (makeKnob (s, ids::osc (i, "level"), "Level", (ModDest) oscModDest (2, i)));
-            knobs.add (makeKnob (s, ids::osc (i, "fine"), "Fine", ModDest::None, 1.0f, true));
-            knobs.add (makeKnob (s, ids::osc (i, "fold"), "Fold", (ModDest) oscModDest (3, i)));
-            knobs.add (makeKnob (s, ids::osc (i, "width"), "Width"));
-            knobs.add (makeKnob (s, ids::osc (i, "pw"), "PW", (ModDest) oscModDest (4, i), 0.5f));
-            knobs.add (makeKnob (s, ids::osc (i, "phase"), "Phase"));
-            for (auto* k : knobs) addAndMakeVisible (k);
+            fine = makeKnob (s, ids::osc (i, "fine"), "Fine", ModDest::None, 1.0f, true);
+            fold = makeKnob (s, ids::osc (i, "fold"), "Fold", (ModDest) oscModDest (3, i));
+            pw = makeKnob (s, ids::osc (i, "pw"), "PW", (ModDest) oscModDest (4, i), 0.5f);
+            width = makeKnob (s, ids::osc (i, "width"), "Width");
+            phase = makeKnob (s, ids::osc (i, "phase"), "Phase");
+            auto pct = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
+            fine->formatValue = [] (float v) { return juce::String (juce::roundToInt (v)); };
+            fold->formatValue = pct; pw->formatValue = pct; width->formatValue = pct; phase->formatValue = pct;
+            for (auto* k : { fine, fold, pw, width, phase }) { knobs.add (k); k->setValueStyle (1); addAndMakeVisible (k); }
             rand.setButtonText ("RANDOM PHASE");
             bindToggle (rand, s, ids::osc (i, "randphase"), attach);
+            rand.getProperties().set ("corner", 6.0);
             addAndMakeVisible (rand);
-            setSize (390, 210);
+            setSize (kW, kH);
+        }
+        static constexpr int kW = 468, kH = 196;
+        void paint (juce::Graphics& g) override
+        {
+            const float w = (float) getWidth();
+            // header: matches the V7 panel titles (name + teal chip)
+            g.setColour (colours::text);
+            g.setFont (V7Panel::titleFont());
+            const auto title = juce::String ("OSCILLATOR ") + juce::String::charToString ((juce::juce_wchar) ('A' + index));
+            g.drawText (title, 16, 8, 220, 26, juce::Justification::centredLeft, false);
+            const int tw = (int) V7Panel::titleFont().getStringWidthFloat (title);
+            juce::Rectangle<float> chip ((float) (16 + tw + 12), 11.0f, 112.0f, 20.0f);
+            g.setColour (colours::accentDeep.withAlpha (0.45f)); g.fillRoundedRectangle (chip, 5.0f);
+            g.setColour (colours::accent.withAlpha (0.7f)); g.drawRoundedRectangle (chip.reduced (0.5f), 5.0f, 1.0f);
+            g.setColour (colours::accent); g.setFont (font (10.5f, Weight::Medium, 0.06f));
+            g.drawText ("MORE SETTINGS", chip, juce::Justification::centred);
+            // section dividers
+            auto divider = [&] (float y)
+            {
+                juce::ColourGradient lg (colours::border.withAlpha (0.0f), 14.0f, y, colours::border.withAlpha (0.0f), w - 14.0f, y, false);
+                lg.addColour (0.5, colours::borderBright);
+                g.setGradientFill (lg); g.fillRect (14.0f, y, w - 28.0f, 1.0f);
+            };
+            divider (42.0f);
+            divider (142.0f);
+            g.setColour (colours::textFaint);
+            g.setFont (font (11.0f, Weight::Regular, 0.02f));
+            g.drawText ("Each note starts at a random point in the cycle", 182, 152, (int) w - 196, 30, juce::Justification::centredLeft, true);
         }
         void resized() override
         {
-            for (int k = 0; k < knobs.size(); ++k) knobs[k]->setBounds ((k % 3) * 130, (k / 3) * 86, 130, 84);
-            rand.setBounds (100, 178, 190, 26);
+            layoutRow ({ fine, fold, pw, width, phase }, { 8, 50, getWidth() - 16, 88 });
+            rand.setBounds (16, 154, 154, 26);
         }
     private:
+        int index;
         juce::OwnedArray<Knob> knobs;
+        Knob *fine, *fold, *pw, *width, *phase;
         juce::TextButton rand;
         std::vector<std::unique_ptr<APVTS::ButtonAttachment>> attach;
     };
@@ -354,7 +389,7 @@ namespace
               table (p.apvts, ids::osc (i, "table")), wave (p.apvts, ids::osc (i, "wave")),
               warpMode (p.apvts, ids::osc (i, "warp")), warpSrc (p.apvts, ids::osc (i, "warp_src")),
               display (p.apvts, p.getWavetables(), i), level (p.apvts, ids::osc (i, "level")),
-              more ("More oscillator settings (level, fine, fold, width, pulse width, phase)", targetGlyph()),
+              more ("More oscillator settings (fine, fold, pulse width, width, phase)", targetGlyph()),
               link ("Copy this oscillator's settings to another oscillator", juce::Path())
         {
             chip = sourceName (i);
@@ -388,7 +423,8 @@ namespace
             det = makeKnob (s, ids::osc (i, "detune"), "Detune", (ModDest) oscModDest (5, i));
             blend = makeKnob (s, ids::osc (i, "blend"), "Blend");
             warpAmt = makeKnob (s, ids::osc (i, "warp_amt"), "Warp", (ModDest) oscModDest (6, i));
-            for (auto* k : { oct, semi, fine, pw, pos, uni, det, blend, warpAmt }) { owned.add (k); addChildComponent (k); k->setValueStyle (1); }
+            lvl = makeKnob (s, ids::osc (i, "level"), "Level", (ModDest) oscModDest (2, i));
+            for (auto* k : { oct, semi, fine, pw, pos, uni, det, blend, warpAmt, lvl }) { owned.add (k); addChildComponent (k); k->setValueStyle (1); }
             warpAmt->formatValue = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
             warpMode.centreText = true; warpSrc.centreText = true;
             warpMode.setTooltip ("Warp mode: Sync / FM / AM use another oscillator as the source; Bend, PWM, Phase Dist and Mirror reshape this oscillator's own phase.");
@@ -401,16 +437,20 @@ namespace
             auto pct = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
             auto num = [] (float v) { return juce::String (juce::roundToInt (v)); };
             oct->formatValue = num; semi->formatValue = num; uni->formatValue = num;
-            fine->formatValue = num; det->formatValue = pct; blend->formatValue = pct; pos->formatValue = pct; pw->formatValue = pct;
+            fine->formatValue = num; det->formatValue = pct; blend->formatValue = pct; pos->formatValue = pct; pw->formatValue = pct; lvl->formatValue = pct;
             for (auto* c : std::initializer_list<juce::Component*> { &power, &engine, &table, &wave, &display, &more, &link }) addAndMakeVisible (c);
-            addChildComponent (level);   // level lives in the deep settings now (target button)
+            addChildComponent (level);   // legacy fader kept hidden; LEVEL is a knob in the main row
             engine.onChange = [this] { update(); };
             wave.onChange = [this] { update(); };
             table.centreText = true; wave.centreText = true;
             more.onClick = [this, &s]
             {
                 auto content = std::make_unique<OscDeepCallout> (s, index);
-                juce::CallOutBox::launchAsynchronously (std::move (content), more.getScreenBounds(), nullptr);
+                // open inside the editor so it picks up DIVINITY's look (and day / night mode), not JUCE's stock desktop callout
+                if (auto* ed = findParentComponentOfClass<juce::AudioProcessorEditor>())
+                    juce::CallOutBox::launchAsynchronously (std::move (content), ed->getLocalArea (&more, more.getLocalBounds()), ed);
+                else
+                    juce::CallOutBox::launchAsynchronously (std::move (content), more.getScreenBounds(), nullptr);
             };
             update();
             startTimerHz (4);
@@ -427,7 +467,7 @@ namespace
             pos->setVisible (isWt);
             fine->setVisible (! isWt && ! isPulse);
             pw->setVisible (isPulse);
-            oct->setVisible (true); semi->setVisible (true); uni->setVisible (true); det->setVisible (true); blend->setVisible (true);
+            oct->setVisible (true); semi->setVisible (true); uni->setVisible (true); det->setVisible (true); blend->setVisible (true); lvl->setVisible (true);
             resized(); repaint();
         }
         void resized() override
@@ -450,7 +490,7 @@ namespace
             }
             else warpMode.setBounds (12 + tw + 6, 74, warpW, 28);
             display.setBounds (14, 106, w - 28, h - 200);
-            layoutRow ({ oct, semi, fine, pw, pos, uni, det, blend, warpAmt }, { 4, h - 90, w - 8, 86 });
+            layoutRow ({ oct, semi, fine, pw, pos, uni, det, blend, warpAmt, lvl }, { 4, h - 90, w - 8, 86 });
         }
 
         // ---- 0.8.0: drop a WAV onto the oscillator to use it as a wavetable
@@ -491,7 +531,7 @@ namespace
         LevelFader level;
         IconButton more, link;
         juce::OwnedArray<Knob> owned;
-        Knob *oct, *semi, *fine, *pw, *pos, *uni, *det, *blend, *warpAmt;
+        Knob *oct, *semi, *fine, *pw, *pos, *uni, *det, *blend, *warpAmt, *lvl;
         bool lastOn = true;
     };
 
