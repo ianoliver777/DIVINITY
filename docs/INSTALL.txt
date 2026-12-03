@@ -40,6 +40,9 @@ Bitwig        Settings > Locations > Rescan
 Studio One    Options > Locations > VST Plug-ins > Reset Blocklist, then restart
 
 
+NEW IN 2.4.2
+- BARNACLE BOI DIRTY REESE removed from the factory library (BASS now has 20 presets).
+
 NEW IN 2.4.1
 - DRUMS and PERCUSSION are now one category: DRUMS/PERCS (42 presets).
 - Fixed: stepping through presets with the arrows no longer jumps from the leads back to the 808s.

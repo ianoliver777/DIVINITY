@@ -419,10 +419,10 @@ static void testFactoryPresets (DivinityProcessor& p)
     for (auto& fp : list) { if (names.contains (fp.name)) { ++dupes; std::cout << "  duplicate " << fp.name << "\n"; } names.add (fp.name);
                             empty += fp.name.trim().isEmpty(); perCat[fp.category]++; }
     CHECK (dupes == 0 && empty == 0, "factory preset names are unique and non-empty");
-    const std::pair<const char*, int> want[] = { { "BASS", 21 }, { "LEAD", 21 }, { "SYNTH", 21 }, { "ARP/SEQ", 21 }, { "PAD", 21 }, { "DRUMS/PERCS", 42 }, { "FX", 21 } };
+    const std::pair<const char*, int> want[] = { { "BASS", 20 }, { "LEAD", 21 }, { "SYNTH", 21 }, { "ARP/SEQ", 21 }, { "PAD", 21 }, { "DRUMS/PERCS", 42 }, { "FX", 21 } };
     bool counts = perCat.size() == 7;
     for (auto& [c, n] : want) { counts &= perCat[c] == n; std::cout << "  " << c << " " << perCat[c] << "\n"; }
-    CHECK (list.size() == 168 && counts, "168 factory presets: 21 per category, 42 in DRUMS/PERCS (" << (int) list.size() << ")");
+    CHECK (list.size() == 167 && counts, "167 factory presets: 21 per category (20 BASS), 42 in DRUMS/PERCS (" << (int) list.size() << ")");
     {
         int untagged = 0;
         static const juce::StringArray styles { "Wave", "Witch House", "Trap", "Trance", "Garage", "Ambient" };   // 2.4.0: the six genres the bank is built for
